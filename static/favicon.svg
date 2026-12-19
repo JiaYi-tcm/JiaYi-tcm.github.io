@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="13" fill="#9a3d2c"/>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="9.5" fill="none" stroke="#fbf1df" stroke-opacity=".55" stroke-width="1.5"/>
+  <text x="32" y="47" text-anchor="middle" font-family="'Noto Serif SC','Source Han Serif SC','SimSun',serif" font-size="42" font-weight="700" fill="#fbf1df">甲</text>
+</svg>

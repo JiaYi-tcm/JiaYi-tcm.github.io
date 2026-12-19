@@ -1,0 +1,40 @@
+{{ define "main" }}
+{{- if eq .Kind "term" }}
+<div class="wrap">
+  <header class="page-header">
+    <p class="section-kicker">TOPIC <span aria-hidden="true">·</span> 标签</p>
+    <h1><span class="hash" aria-hidden="true">#</span>{{ .Title }}</h1>
+    <p class="lead">共 {{ len .Pages }} 篇文章，循着同一个关键词相聚。</p>
+  </header>
+  <div class="post-list">
+    {{- range .Pages }}
+      {{ partial "post-card.html" . }}
+    {{- end }}
+  </div>
+  {{- with .Parent }}
+  <nav class="taxonomy-back" aria-label="返回标签列表">
+    <a class="text-link" href="{{ .RelPermalink }}"><span aria-hidden="true">←</span> 全部标签</a>
+  </nav>
+  {{- end }}
+</div>
+{{- else }}
+<div class="wrap">
+  <header class="page-header">
+    <p class="section-kicker">TAGS <span aria-hidden="true">·</span> 索引</p>
+    <h1>{{ .Title }}</h1>
+    {{- with .Description }}
+      <p class="lead">{{ . }}</p>
+    {{- end }}
+  </header>
+  {{- if .Data.Terms }}
+    <div class="tag-cloud">
+      {{- range .Data.Terms.ByCount }}
+        <a class="tag tag-large" href="{{ .Page.RelPermalink }}">#{{ .Page.LinkTitle }} <span class="tag-count">{{ .Count }}</span></a>
+      {{- end }}
+    </div>
+  {{- else }}
+    <div class="empty-state"><p>还没有任何标签。</p></div>
+  {{- end }}
+</div>
+{{- end }}
+{{ end }}

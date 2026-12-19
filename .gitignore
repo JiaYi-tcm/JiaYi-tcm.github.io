@@ -1,0 +1,11 @@
+# Hugo 缓存与本地临时产物（docs/ 是发布目录，需要提交）
+/public/
+/resources/_gen/
+.hugo_build.lock
+*.log
+
+# 系统与编辑器文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

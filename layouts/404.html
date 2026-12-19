@@ -1,0 +1,17 @@
+{{ define "main" }}
+<section class="not-found wrap">
+  <div class="not-found-art" aria-hidden="true">
+    <span class="not-found-code">404</span>
+    <span class="not-found-seal">迷</span>
+  </div>
+  <p class="section-kicker">LOST IN THE GARDEN</p>
+  <h1>此页不在方中</h1>
+  <p class="lead">你要找的内容可能已被移动或删除，也可能是链接写错了。不妨回到首页，慢慢读一篇。</p>
+  <div class="not-found-actions">
+    <a class="button" href="{{ site.Home.RelPermalink }}">返回首页</a>
+    {{- with site.GetPage "/about" }}
+      <a class="button-ghost" href="{{ .RelPermalink }}">认识甲乙</a>
+    {{- end }}
+  </div>
+</section>
+{{ end }}

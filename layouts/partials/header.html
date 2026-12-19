@@ -1,0 +1,18 @@
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} · {{ site.Params.tagline }}，返回首页">
+      {{- partial "seal.html" . -}}
+      <span class="brand-text">
+        <span class="brand-name">{{ site.Title }}</span>
+        <span class="brand-tagline">{{ site.Params.tagline }}</span>
+      </span>
+    </a>
+    <nav class="site-nav" aria-label="主导航">
+      {{- $currentPage := . }}
+      {{- range site.Menus.main }}
+        {{- $active := or ($currentPage.IsMenuCurrent "main" .) ($currentPage.HasMenuCurrent "main" .) }}
+        <a href="{{ .URL }}"{{ if $active }} class="active" aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+    </nav>
+  </div>
+</header>

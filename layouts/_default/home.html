@@ -1,0 +1,133 @@
+{{ define "main" }}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="hero-kicker"><span class="kicker-line" aria-hidden="true"></span>{{ site.Params.latin }}</p>
+      <h1>以古人之智<br><em>养</em>今日之身</h1>
+      <p class="hero-lead">{{ site.Params.description }}</p>
+      <div class="hero-actions">
+        <a class="button" href="#columns">探索栏目 <span aria-hidden="true">↓</span></a>
+        {{- with site.GetPage "/about" }}
+          <a class="button-ghost" href="{{ .RelPermalink }}">认识甲乙 <span aria-hidden="true">→</span></a>
+        {{- end }}
+      </div>
+      <p class="hero-motto"><span>医理</span><i aria-hidden="true"></i><span>本草</span><i aria-hidden="true"></i><span>四时</span><i aria-hidden="true"></i><span>情志</span></p>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="medallion">
+        <svg class="medallion-ring" viewBox="0 0 400 400" focusable="false">
+          <defs>
+            <path id="orbitPath" d="M 200,200 m -165,0 a 165,165 0 1,1 330,0 a 165,165 0 1,1 -330,0"/>
+          </defs>
+          <circle cx="200" cy="200" r="191" class="ring-outer"/>
+          <circle cx="200" cy="200" r="151" class="ring-inner"/>
+          <text class="ring-text"><textPath href="#orbitPath" startOffset="0" textLength="1030" lengthAdjust="spacing">JIAYI · TRADITIONAL CHINESE MEDICINE · YIN YANG · FIVE PHASES · FOUR SEASONS · HERBS · </textPath></text>
+        </svg>
+        <div class="medallion-core">
+          <span class="medallion-mini">天干之首</span>
+          <div class="medallion-letters"><span>甲</span><span>乙</span></div>
+          <span class="medallion-mini">木 · 生发 · 和合</span>
+        </div>
+      </div>
+      <figure class="hero-verse">
+        <blockquote>阴平阳秘，精神乃治。</blockquote>
+        <figcaption>——《黄帝内经 · 素问》</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="columns-section" id="columns" aria-labelledby="columns-title">
+  <div class="wrap">
+    <header class="section-heading">
+      <div>
+        <p class="section-kicker">THREE COLUMNS <span aria-hidden="true">·</span> 三册入门</p>
+        <h2 id="columns-title">从三个入口，走近中医</h2>
+      </div>
+      <p class="section-intro">不拘于高堂玄谈，也不止于零散偏方。从理、药、养三条线索，慢慢建立自己的理解。</p>
+    </header>
+    <div class="column-grid">
+      {{- range $item := site.Params.columns }}
+        {{- with site.GetPage (printf "/%s" $item.slug) }}
+          <a class="column-card column-{{ $item.slug }}" href="{{ .RelPermalink }}">
+            <div class="column-card-top">
+              <span class="column-numeral">{{ $item.numeral }}</span>
+              <span class="column-latin">{{ $item.latin }}</span>
+            </div>
+            <h3>{{ .Title }}</h3>
+            <p>{{ .Description }}</p>
+            <div class="column-card-foot">
+              <span>{{ len .RegularPages }} 篇文章</span>
+              <span class="column-arrow" aria-hidden="true">→</span>
+            </div>
+          </a>
+        {{- end }}
+      {{- end }}
+    </div>
+  </div>
+</section>
+
+{{- $posts := where site.RegularPages "Section" "in" site.Params.mainSections }}
+{{- $posts = $posts.ByDate.Reverse }}
+{{- if $posts }}
+<section class="journal" aria-labelledby="journal-title">
+  <div class="wrap">
+    <header class="journal-head">
+      <div>
+        <p class="journal-kicker">RECENT NOTES</p>
+        <h2 id="journal-title">最近更新</h2>
+      </div>
+      <p class="journal-intro">新近写下的医理、本草与养生笔记。愿这些文字，陪你在一呼一吸间安顿身心。</p>
+    </header>
+    <div class="journal-grid">
+      {{- $featured := index $posts 0 }}
+      <article class="featured-note">
+        <div class="featured-top">
+          <span class="featured-tag">{{ with $featured.CurrentSection }}{{ .Title }}{{ end }}</span>
+          <span class="featured-flag">本期精选</span>
+        </div>
+        <h3><a href="{{ $featured.RelPermalink }}">{{ $featured.Title }}</a></h3>
+        <p>{{ $featured.Description }}</p>
+        <div class="featured-foot">
+          <div class="featured-meta">
+            {{- if not $featured.Date.IsZero }}
+              <time datetime="{{ $featured.Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ $featured.Date.Format (site.Params.dateFormat | default "2006-01-02") }}</time>
+            {{- end }}
+            {{- if $featured.ReadingTime }}
+              <span aria-hidden="true">·</span>
+              <span>约 {{ $featured.ReadingTime }} 分钟阅读</span>
+            {{- end }}
+          </div>
+          <a class="featured-link" href="{{ $featured.RelPermalink }}" aria-label="阅读《{{ $featured.Title }}》"><span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      {{- $rest := first 4 (after 1 $posts) }}
+      <div class="note-list">
+        {{- range $index, $page := $rest }}
+          <a class="note-row" href="{{ $page.RelPermalink }}">
+            <span class="note-no" aria-hidden="true">{{ printf "%02d" (add $index 2) }}</span>
+            <span class="note-main">
+              <span class="note-meta">{{ with $page.CurrentSection }}{{ .Title }}{{ end }} <span aria-hidden="true">·</span> <time datetime="{{ $page.Date.Format "2006-01-02" }}">{{ $page.Date.Format (site.Params.dateFormat | default "2006-01-02") }}</time></span>
+              <span class="note-title">{{ $page.Title }}</span>
+            </span>
+            <span class="note-arrow" aria-hidden="true">↗</span>
+          </a>
+        {{- end }}
+      </div>
+    </div>
+  </div>
+</section>
+{{- end }}
+
+<section class="home-quote" aria-label="经典摘录">
+  <div class="wrap quote-inner">
+    <p class="quote-label">经典一隅</p>
+    <blockquote>
+      <p>圣人不治已病治未病，不治已乱治未乱，此之谓也。</p>
+      <cite>——《黄帝内经 · 素问 · 四气调神大论》</cite>
+    </blockquote>
+  </div>
+</section>
+{{ end }}

@@ -1,0 +1,20 @@
+<footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      {{- partial "seal.html" . -}}
+      <div>
+        <p class="footer-name">{{ site.Title }}</p>
+        <p class="footer-motto">读经典 · 识本草 · 养身心</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="页脚导航">
+      {{- range site.Menus.main }}
+        <a href="{{ .URL }}">{{ .Name }}</a>
+      {{- end }}
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>© {{ now.Year }} {{ site.Title }} · {{ site.Params.tagline }}</p>
+    <p class="footer-note">内容仅供文化科普参考，不能替代专业诊疗。<a href="{{ site.Params.github }}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a></p>
+  </div>
+</footer>

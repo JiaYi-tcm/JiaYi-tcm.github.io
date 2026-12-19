@@ -1,0 +1,88 @@
+# =============================================================================
+# 甲乙 · 中医文化笔记 —— Hugo 站点配置
+# 文档：https://gohugo.io/configuration/
+# =============================================================================
+
+# GitHub Pages 用户站点地址。仓库名为 JiaYi-tcm.github.io。
+baseURL = 'https://jiayi-tcm.github.io/'
+title = '甲乙'
+
+# 简体中文站点。
+defaultContentLanguage = 'zh-cn'
+locale = 'zh-cn'
+hasCJKLanguage = true
+enableRobotsTXT = true
+
+# 构建产物输出到 docs/，在 GitHub Pages 中选择 main 分支 /docs 目录即可发布。
+publishDir = 'docs'
+
+[params]
+  tagline = '中医文化笔记'
+  latin = 'JIAYI · TRADITIONAL CHINESE MEDICINE'
+  description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。我们在这里读经典、识本草、谈四时，把中医的智慧放回一粥一饭的日常。'
+  dateFormat = '2006 年 1 月 2 日'
+  author = '甲乙'
+  mainSections = ['yili', 'bencao', 'yangsheng']
+  github = 'https://github.com/JiaYi-tcm/JiaYi-tcm.github.io'
+
+# 首页「三册入门」栏目卡片。顺序即展示顺序。
+[[params.columns]]
+  slug = 'yili'
+  numeral = '壹'
+  latin = 'THEORY'
+  name = '医理'
+
+[[params.columns]]
+  slug = 'bencao'
+  numeral = '贰'
+  latin = 'MATERIA MEDICA'
+  name = '本草'
+
+[[params.columns]]
+  slug = 'yangsheng'
+  numeral = '叁'
+  latin = 'LIVING WITH SEASONS'
+  name = '养生'
+
+[pagination]
+  pagerSize = 6
+
+# 顶部导航。pageRef 指向 content/ 下的路径。
+[[menus.main]]
+  name = '首页'
+  pageRef = '/'
+  weight = 10
+
+[[menus.main]]
+  name = '医理'
+  pageRef = '/yili'
+  weight = 20
+
+[[menus.main]]
+  name = '本草'
+  pageRef = '/bencao'
+  weight = 30
+
+[[menus.main]]
+  name = '养生'
+  pageRef = '/yangsheng'
+  weight = 40
+
+[[menus.main]]
+  name = '关于'
+  pageRef = '/about'
+  weight = 50
+
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.highlight]
+    # 代码块输出 Chroma 类名，配色表见 assets/css/syntax.css。
+    # 更换风格：hugo gen chromastyles --style=样式名 | Out-File -Encoding utf8 assets/css/syntax.css
+    noClasses = false
+    style = 'github-dark'
+    lineNos = false
+
+# 只启用标签分类。
+[taxonomies]
+  tag = 'tags'

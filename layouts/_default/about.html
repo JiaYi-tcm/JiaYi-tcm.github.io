@@ -1,0 +1,40 @@
+{{ define "main" }}
+<div class="about-page">
+  <section class="about-hero">
+    <div class="wrap about-hero-inner">
+      <div class="about-hero-copy">
+        <p class="section-kicker">ABOUT JIAYI <span aria-hidden="true">·</span> 关于</p>
+        <h1>关于<span>甲乙</span></h1>
+        <p class="lead">{{ .Description }}</p>
+      </div>
+      <div class="about-emblem" aria-hidden="true">
+        <div class="about-seal"><span>甲</span><span>乙</span></div>
+        <p class="about-motto">甲为阳木 · 乙为阴木</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap about-layout">
+    <div class="prose about-prose">
+      {{ .Content }}
+    </div>
+    <aside class="about-aside" aria-label="栏目速览">
+      <p class="aside-title">三册入门</p>
+      <nav class="aside-nav" aria-label="栏目链接">
+        {{- range $item := site.Params.columns }}
+          {{- with site.GetPage (printf "/%s" $item.slug) }}
+            <a href="{{ .RelPermalink }}">
+              <span class="aside-num" aria-hidden="true">{{ $item.numeral }}</span>
+              <span class="aside-link-text"><strong>{{ .Title }}</strong><small>{{ $item.latin }}</small></span>
+            </a>
+          {{- end }}
+        {{- end }}
+      </nav>
+      <div class="aside-card">
+        <p class="aside-card-title">一句话</p>
+        <p>读经典，识本草，养身心。<br>慢一点，也是一条路。</p>
+      </div>
+    </aside>
+  </div>
+</div>
+{{ end }}

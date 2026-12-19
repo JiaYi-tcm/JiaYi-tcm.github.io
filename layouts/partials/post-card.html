@@ -1,0 +1,25 @@
+{{- $summary := .Description -}}
+{{- if not $summary -}}
+  {{- $summary = .Summary | plainify | truncate 128 -}}
+{{- end -}}
+<article class="post-card">
+  <div class="post-meta">
+    {{- if not .Date.IsZero }}
+      <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (site.Params.dateFormat | default "2006-01-02") }}</time>
+    {{- end }}
+    {{- if .ReadingTime }}
+      <span class="meta-dot" aria-hidden="true"></span>
+      <span>约 {{ .ReadingTime }} 分钟阅读</span>
+    {{- end }}
+  </div>
+  <h2 class="post-card-title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+  <p class="post-card-summary">{{ $summary }}</p>
+  <div class="post-card-foot">
+    <div class="post-card-tags">
+      {{- range first 2 (.GetTerms "tags") }}
+        <a class="mini-tag" href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a>
+      {{- end }}
+    </div>
+    <a class="post-card-more" href="{{ .RelPermalink }}" aria-label="阅读《{{ .Title }}》">阅读全文 <span aria-hidden="true">→</span></a>
+  </div>
+</article>

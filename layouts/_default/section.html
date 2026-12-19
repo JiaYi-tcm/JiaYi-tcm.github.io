@@ -1,0 +1,34 @@
+{{ define "main" }}
+<div class="section-hero section-{{ .Section }}">
+  <div class="wrap section-hero-inner">
+    <div class="section-hero-copy">
+      <p class="section-kicker">{{ .Params.latin | default "NOTES" }} <span aria-hidden="true">·</span> {{ .Params.numeral | default "卷" }}</p>
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}
+        <p class="lead">{{ . }}</p>
+      {{- end }}
+    </div>
+    <div class="section-watermark" aria-hidden="true">{{ .Params.numeral | default "记" }}</div>
+  </div>
+</div>
+
+<div class="wrap section-content">
+  {{- with .Content }}
+    <div class="section-intro prose">{{ . }}</div>
+  {{- end }}
+  {{- $paginator := .Paginate .RegularPages }}
+  {{- if $paginator.Pages }}
+    <div class="post-list">
+      {{- range $paginator.Pages }}
+        {{ partial "post-card.html" . }}
+      {{- end }}
+    </div>
+    {{ partial "pagination.html" $paginator }}
+  {{- else }}
+    <div class="empty-state">
+      <span class="empty-seal" aria-hidden="true">待</span>
+      <p>这一册还在书写中，敬请期待。</p>
+    </div>
+  {{- end }}
+</div>
+{{ end }}
