@@ -25,6 +25,23 @@ publishDir = 'docs'
   mainSections = ['yili', 'bencao', 'yangsheng']
   github = 'https://github.com/JiaYi-tcm/JiaYi-tcm.github.io'
 
+# 可选：Giscus 评论（基于 GitHub Discussions）。启用步骤见 README「可选：Giscus 评论」。
+# repo_id / category_id 是公开标识符，不是凭据，可以随本文件提交；
+# 把 enable 改回 false 即可关闭评论区，此时模板不渲染任何外部请求。
+[params.giscus]
+  enable = true
+  repo = 'JiaYi-tcm/JiaYi-tcm.github.io'
+  repo_id = 'R_kgDOWZaZGQ'
+  category = 'Announcements'
+  category_id = 'DIC_kwDOWZaZGc4DN55T'
+  mapping = 'pathname'  # 上线后不要轻易改，否则旧评论会找不到
+  strict = '0'
+  reactions_enabled = '1'
+  input_position = 'bottom'
+  theme = 'preferred_color_scheme'
+  lang = 'zh-CN'
+  loading = 'lazy'
+
 # 首页「三册入门」栏目卡片。顺序即展示顺序。
 [[params.columns]]
   slug = 'yili'

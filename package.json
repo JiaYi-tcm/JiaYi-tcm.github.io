@@ -1,0 +1,14 @@
+{
+  "name": "jiayi-blog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "甲乙 · 中医文化笔记 —— 语雀同步与本地调试工具",
+  "scripts": {
+    "sync": "elog sync",
+    "sync:local": "elog sync -e .elog.env",
+    "elog:clean": "elog clean"
+  },
+  "devDependencies": {
+    "@elog/cli": "0.14.7"
+  }
+}

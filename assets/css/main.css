@@ -2039,6 +2039,57 @@ a.page-link:hover {
   margin-top: 2rem;
 }
 
+/* ---------- Giscus 评论区 ---------- */
+
+.comments {
+  margin-top: clamp(2.8rem, 6vw, 3.7rem);
+  padding-top: 1.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.comments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1.5rem;
+  font-family: var(--font-sans);
+}
+
+.comments-title {
+  position: relative;
+  padding-left: 0.9rem;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.comments-title::before {
+  content: "";
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.comments-hint {
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+
+.comments .giscus,
+.comments .giscus-frame {
+  width: 100%;
+  min-height: 12rem;
+}
+
 /* ---------- 关于甲乙 ---------- */
 
 .about-page {

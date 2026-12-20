@@ -1,0 +1,99 @@
+name: Sync Yuque and deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      # Pages CMS 的 actions 按钮会传一个 JSON 字符串；本工作流不使用其内容，
+      # 但接受该 input 才能由 CMS 触发。default 让 GitHub 页面手动运行时无需填写。
+      payload:
+        description: Pages CMS context as JSON
+        required: true
+        type: string
+        default: '{}'
+  repository_dispatch:
+    types: [yuque-updated]
+  schedule:
+    - cron: '0 0 * * *'   # UTC 00:00，即北京时间 08:00
+
+permissions:
+  contents: write          # 同步脚本需要回写 content/ 与 static/images
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HUGO_VERSION: 0.172.4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Elog CLI
+        run: npm ci
+
+      - name: Sync from Yuque
+        if: github.event_name != 'push'
+        env:
+          YUQUE_USERNAME: ${{ secrets.YUQUE_USERNAME }}
+          YUQUE_PASSWORD: ${{ secrets.YUQUE_PASSWORD }}
+          YUQUE_LOGIN: ${{ secrets.YUQUE_LOGIN }}
+          YUQUE_REPO: ${{ secrets.YUQUE_REPO }}
+        run: npm run sync
+
+      - name: Commit synced content
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A content static
+          git diff --cached --quiet || git commit -m "sync: yuque content"
+          git push
+
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.172.4'
+          extended: true
+
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Build with Hugo
+        env:
+          HUGO_ENVIRONMENT: production
+          HUGO_ENV: production
+        # hugo.toml 的 publishDir 是 docs/，用 --destination 覆盖为 ./public 供 Pages artifact 使用。
+        run: |
+          hugo --gc --minify --cleanDestinationDir \
+            --destination ./public \
+            --baseURL "${{ steps.pages.outputs.base_url }}/"
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
