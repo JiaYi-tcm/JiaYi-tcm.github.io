@@ -15,5 +15,6 @@ Thumbs.db
 elog.cache.json
 node_modules/
 
-# 本地工作日志，不推送到公开仓库
+# 本地工作日志与运维文档，不推送到公开仓库
 .workbuddy/
+DEPLOY.md
