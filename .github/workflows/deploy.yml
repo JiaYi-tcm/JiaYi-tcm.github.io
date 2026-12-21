@@ -56,6 +56,22 @@ jobs:
           YUQUE_REPO: ${{ secrets.YUQUE_REPO }}
         run: npm run sync
 
+      # Elog 从语雀带出的日期形如 '2026-12-21 10:29:03'（无时区），Hugo 按 UTC 解析会
+      # 当成未来文章而跳过。统一补上 +08:00，避免同步后文章不出现在站点上。
+      - name: Normalize synced dates
+        if: github.event_name != 'push'
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          pattern = re.compile(r"^date: '(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})'$", re.M)
+          for path in pathlib.Path('content').rglob('*.md'):
+              text = path.read_text(encoding='utf-8')
+              fixed = pattern.sub(r"date: \1T\2+08:00", text, count=1)
+              if fixed != text:
+                  path.write_text(fixed, encoding='utf-8')
+                  print('normalized:', path)
+          PY
+
       - name: Commit synced content
         if: github.event_name != 'push'
         run: |
