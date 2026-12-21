@@ -32,6 +32,12 @@ publishDir = 'docs'
   mainSections = ['li', 'fa', 'fang', 'yao']
   github = 'https://github.com/JiaYi-tcm/JiaYi-tcm.github.io'
 
+# 「天地 → AI 练习」底部的 Skill 来源署名。改这里即可，无需改模板。
+[params.tiandi.skillSource]
+  label = 'Skill 来源'
+  name = 'TCM.Skill'
+  url = 'https://github.com/YuanZHAO321/TCM.Skill'
+
 # 可选：Giscus 评论（基于 GitHub Discussions）。启用步骤见 README「可选：Giscus 评论」。
 # repo_id / category_id 是公开标识符，不是凭据，可以随本文件提交；
 # 把 enable 改回 false 即可关闭评论区，此时模板不渲染任何外部请求。
@@ -104,9 +110,14 @@ publishDir = 'docs'
   weight = 50
 
 [[menus.main]]
+  name = '天地'
+  pageRef = '/tiandi'
+  weight = 55
+
+[[menus.main]]
   name = '关于'
   pageRef = '/about'
-  weight = 60
+  weight = 70
 
 [markup]
   [markup.goldmark.renderer]

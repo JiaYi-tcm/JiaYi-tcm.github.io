@@ -65,6 +65,16 @@
         {{- end }}
       {{- end }}
     </div>
+    {{- with site.GetPage "/tiandi" }}
+      <a class="tiandi-teaser" href="{{ .RelPermalink }}">
+        <span class="tiandi-teaser-mark" aria-hidden="true">天</span>
+        <span class="tiandi-teaser-copy">
+          <strong>另有天地</strong>
+          <span>藏书资料与 AI 练习，都在这里。</span>
+        </span>
+        <span class="tiandi-teaser-arrow" aria-hidden="true">→</span>
+      </a>
+    {{- end }}
   </div>
 </section>
 

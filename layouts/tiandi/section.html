@@ -1,0 +1,95 @@
+{{ define "main" }}
+{{- $data := hugo.Data.tiandi -}}
+<div class="section-hero section-tiandi">
+  <div class="wrap section-hero-inner">
+    <div class="section-hero-copy">
+      <p class="section-kicker">{{ $data.latin }} <span aria-hidden="true">·</span> {{ $data.numeral }}</p>
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}
+        <p class="lead">{{ . }}</p>
+      {{- end }}
+    </div>
+    <div class="section-watermark" aria-hidden="true">{{ $data.numeral }}</div>
+  </div>
+</div>
+
+<div class="wrap section-content tiandi-content">
+  {{- with .Content }}
+    <div class="section-intro prose">{{ . }}</div>
+  {{- end }}
+
+  <section class="tiandi-panel" aria-labelledby="tiandi-books-title">
+    <header class="tiandi-panel-head">
+      <div>
+        <p class="tiandi-kicker">THE SHELF <span aria-hidden="true">·</span> 藏书</p>
+        <h2 id="tiandi-books-title">书籍资料</h2>
+      </div>
+      <p class="tiandi-panel-intro">每一条都指向仓库里的资料文件，可直接打开、复制或作为 Space 的原文来源。</p>
+    </header>
+    <div class="book-grid">
+      {{- range $book := $data.books }}
+        <a class="book-card" href="{{ $book.repo }}" target="_blank" rel="noopener noreferrer">
+          <span class="book-mark" aria-hidden="true">{{ $book.mark }}</span>
+          <span class="book-cat">{{ $book.category }}</span>
+          <h3>{{ $book.title }}</h3>
+          <p>{{ $book.summary }}</p>
+          <span class="book-foot">查看仓库 <span aria-hidden="true">↗</span></span>
+        </a>
+      {{- end }}
+    </div>
+  </section>
+
+  <section class="tiandi-panel tiandi-ai" aria-labelledby="tiandi-ai-title">
+    <header class="tiandi-panel-head">
+      <div>
+        <p class="tiandi-kicker">THE PRACTICE <span aria-hidden="true">·</span> 练习</p>
+        <h2 id="tiandi-ai-title">AI 练习</h2>
+      </div>
+      <p class="tiandi-panel-intro">Skill 和原文已放进 GitHub Copilot Space。登录后直接提问，不需要再上传任何资料。</p>
+    </header>
+
+    <div class="space-grid">
+      {{- range $space := $data.spaces }}
+        {{- $url := $space.url | default "" -}}
+        {{- $ready := and $url (not (strings.Contains $url "REPLACE_WITH_NUMBER")) -}}
+        <article class="space-card">
+          <div class="space-top">
+            <span class="space-level">{{ $space.level }}</span>
+            <span class="space-latin">{{ $space.latin }}</span>
+          </div>
+          <h3>{{ $space.name }}</h3>
+          <p>{{ $space.summary }}</p>
+          <dl class="space-meta">
+            <div>
+              <dt>Sources</dt>
+              <dd>{{ $space.sources }}</dd>
+            </div>
+            <div>
+              <dt>试试这样问</dt>
+              <dd>{{ $space.prompt }}</dd>
+            </div>
+          </dl>
+          {{- if $ready }}
+            <a class="space-enter" href="{{ $url }}" target="_blank" rel="noopener noreferrer">进入 Space <span aria-hidden="true">↗</span></a>
+          {{- else }}
+            <span class="space-enter space-enter-pending">Space 链接待配置</span>
+          {{- end }}
+        </article>
+      {{- end }}
+    </div>
+
+    <p class="tiandi-note">练习需要 GitHub 账号，并已开通 Copilot（Free 即可）；提问计入访客自己的 Copilot 额度。AI 输出仅供参考，不构成诊疗建议。</p>
+
+    {{- $source := site.Params.tiandi.skillSource -}}
+    {{- with $source.url }}
+      <a class="skill-source" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="查看 Skill 来源仓库 {{ $source.name }}">
+        <svg class="skill-source-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+        <span class="skill-source-copy">{{ $source.label | default "Skill 来源" }} <span aria-hidden="true">·</span> {{ $source.name }}</span>
+        <span class="skill-source-arrow" aria-hidden="true">↗</span>
+      </a>
+    {{- end }}
+  </section>
+</div>
+{{ end }}

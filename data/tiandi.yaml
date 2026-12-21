@@ -1,0 +1,55 @@
+# 天地栏目数据：书籍链接与 Copilot Space 练习入口
+# 书名链接指向本仓库 tiandi-books/ 目录；Space 链接填好 REPLACE_WITH_NUMBER 后即自动启用。
+
+latin: "HEAVEN & EARTH"
+numeral: 伍
+
+books:
+  - title: 黄帝内经·素问
+    mark: 素问
+    category: 经典
+    summary: 阴阳五行、藏象病机与四时养生，读经典先立其大要。
+    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/neijing-suwei.md"
+  - title: 伤寒论
+    mark: 伤寒
+    category: 经典
+    summary: 六经辨证与方证相应，适合做病案推演与辨证练习。
+    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/shanghan-lun.md"
+  - title: 金匮要略
+    mark: 金匮
+    category: 经典
+    summary: 杂病辨证与方药加减，可与《伤寒论》对照阅读。
+    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/jingui-yaolue.md"
+  - title: 神农本草经
+    mark: 本草
+    category: 本草
+    summary: 药物性味与主治源流，用来核对药性与归类记忆。
+    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/shennong-bencao.md"
+  - title: 温病条辨
+    mark: 温病
+    category: 温病
+    summary: 三焦辨证与温热病传变，作为经典之外的补充读本。
+    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/wenbing-tiaobian.md"
+
+spaces:
+  - name: 辨证带练
+    latin: CASE DRILL
+    level: 进阶
+    summary: 给一段医案，先辨证、再出方，最后对照原文点评。
+    sources: "SKILL.md · 辨证索引 · 内科病种 · 安全表 · 伤寒金匮"
+    prompt: "给我一则太阳病医案，先别给答案，等我辨证后再点评。"
+    url: "https://github.com/copilot/spaces/JiaYi-tcm/1"
+  - name: 经典背诵
+    latin: RECITATION
+    level: 入门
+    summary: 原文填空、句子接续与出处辨认，答错就回到原句。
+    sources: "SKILL.md · 经典要义 · 素问 · 伤寒 · 金匮 · 温病"
+    prompt: "从《素问》里出五道原文填空题，一次只出一题。"
+    url: "https://github.com/copilot/spaces/JiaYi-tcm/2"
+  - name: 方药抽问
+    latin: FORMULA QUIZ
+    level: 进阶
+    summary: 围绕性味归经、君臣佐使和加减变化随机抽问。
+    sources: "SKILL.md · 中药 · 方剂 · 病证索引 · 安全表"
+    prompt: "抽问《金匮》里桂枝汤的加减，答完再对照原文。"
+    url: "https://github.com/copilot/spaces/JiaYi-tcm/3"
