@@ -27,7 +27,7 @@ publishDir = 'docs'
   latin = 'JIAYI · TRADITIONAL CHINESE MEDICINE'
   description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。从理、法、方、药四门入手，读经典、辨病机、识方药，把中医的辨证思路一步步理清楚。'
   dateFormat = '2006 年 1 月 2 日'
-  author = '甲乙'
+  author = '易'
   mainSections = ['li', 'fa', 'fang', 'yao']
   github = 'https://github.com/JiaYi-tcm/JiaYi-tcm.github.io'
 
@@ -47,6 +47,11 @@ publishDir = 'docs'
   theme = 'preferred_color_scheme'
   lang = 'zh-CN'
   loading = 'lazy'
+
+# 栏目页顶部的「四册置顶」栏：键为栏目 slug，值为文章路径。
+# 放在站点配置而非文章 front matter，是因为语雀同步会重写 front matter 白名单外的字段。
+[params.pinned]
+  li = '/li/atqfg9ububxodss5/'
 
 # 首页「理法方药」栏目卡片。顺序即展示顺序，slug 必须与语雀目录名一致。
 [[params.columns]]

@@ -16,11 +16,41 @@
   {{- with .Content }}
     <div class="section-intro prose">{{ . }}</div>
   {{- end }}
+
+  {{- $pinned := site.Params.pinned | default dict -}}
+  <section class="pinned-shelf" aria-labelledby="pinned-title">
+    <div class="pinned-head">
+      <p class="pinned-kicker">FEATURED <span aria-hidden="true">·</span> 四册各一</p>
+      <h2 id="pinned-title">置顶文章</h2>
+    </div>
+    <div class="pinned-grid">
+      {{- range $col := site.Params.columns }}
+        {{- $post := "" -}}
+        {{- with index $pinned $col.slug -}}
+          {{- $post = site.GetPage . -}}
+        {{- end -}}
+        {{- with $post }}
+          <a class="pinned-card" href="{{ .RelPermalink }}">
+            <span class="pinned-badge">置顶</span>
+            <span class="pinned-col">{{ $col.numeral }} · {{ $col.name }}</span>
+            <span class="pinned-title">{{ .Title }}</span>
+            <span class="pinned-more">阅读全文 <span aria-hidden="true">→</span></span>
+          </a>
+        {{- else }}
+          <div class="pinned-card pinned-empty">
+            <span class="pinned-col">{{ $col.numeral }} · {{ $col.name }}</span>
+            <span class="pinned-empty-text">暂未置顶</span>
+          </div>
+        {{- end }}
+      {{- end }}
+    </div>
+  </section>
+
   {{- $paginator := .Paginate .RegularPages }}
   {{- if $paginator.Pages }}
-    <div class="post-list">
+    <div class="post-rows">
       {{- range $paginator.Pages }}
-        {{ partial "post-card.html" . }}
+        {{ partial "post-row.html" . }}
       {{- end }}
     </div>
     {{ partial "pagination.html" $paginator }}
