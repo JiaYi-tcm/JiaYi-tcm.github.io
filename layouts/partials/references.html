@@ -1,0 +1,23 @@
+{{- /* 参考资料：仅当 front matter 的 references 非空时渲染。
+       条目可以是对象（authors / title / source / year / url）或纯字符串。 */ -}}
+{{- with .Params.references -}}
+<aside class="article-references" aria-label="参考资料">
+  <h2 class="references-title">参考资料</h2>
+  <ol class="references-list">
+    {{- range . }}
+      {{- $ref := . -}}
+      {{- if reflect.IsMap $ref }}
+        <li class="reference-item">
+          {{- with $ref.authors }}<span class="reference-authors">{{ . }}</span>{{ end }}
+          {{- with $ref.title }}<span class="reference-title">{{ . }}</span>{{ end }}
+          {{- with $ref.source }}<span class="reference-source">{{ . }}</span>{{ end }}
+          {{- with $ref.year }}<span class="reference-year">{{ . }}</span>{{ end }}
+          {{- with $ref.url }}<a class="reference-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">原文 <span aria-hidden="true">↗</span></a>{{ end }}
+        </li>
+      {{- else }}
+        <li class="reference-item">{{ $ref }}</li>
+      {{- end }}
+    {{- end }}
+  </ol>
+</aside>
+{{- end -}}

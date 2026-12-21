@@ -2259,6 +2259,73 @@ a.page-link:hover {
   border-top: 1px solid var(--line);
 }
 
+.article-references {
+  margin-bottom: 1.9rem;
+}
+
+.references-title {
+  margin: 0 0 0.85rem;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+.references-list {
+  margin: 0;
+  padding-left: 1.35rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.8;
+}
+
+.reference-item {
+  margin-bottom: 0.45rem;
+  padding-left: 0.15rem;
+}
+
+.reference-item:last-child {
+  margin-bottom: 0;
+}
+
+.reference-item::marker {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.reference-authors {
+  color: var(--ink-soft);
+}
+
+.reference-authors::after {
+  content: ". ";
+}
+
+.reference-title {
+  color: var(--ink);
+}
+
+.reference-title::after {
+  content: ". ";
+}
+
+.reference-source::after {
+  content: ", ";
+}
+
+.reference-link {
+  margin-left: 0.35rem;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.reference-link:hover {
+  text-decoration: underline;
+}
+
 .article-tags {
   display: flex;
   flex-wrap: wrap;

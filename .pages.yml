@@ -27,6 +27,17 @@ content:
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
       - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
+      - name: references
+        label: 参考资料
+        type: object
+        list: true
+        description: 填写后文章底部显示「参考资料」栏，留空不显示；每条可只填部分字段
+        fields:
+          - { name: authors, label: 作者, type: string }
+          - { name: title, label: 标题, type: string }
+          - { name: source, label: 期刊 / 出版方, type: string }
+          - { name: year, label: 年份, type: string }
+          - { name: url, label: 链接, type: string }
       - name: body
         label: 正文
         type: rich-text
@@ -53,6 +64,17 @@ content:
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
       - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
+      - name: references
+        label: 参考资料
+        type: object
+        list: true
+        description: 填写后文章底部显示「参考资料」栏，留空不显示；每条可只填部分字段
+        fields:
+          - { name: authors, label: 作者, type: string }
+          - { name: title, label: 标题, type: string }
+          - { name: source, label: 期刊 / 出版方, type: string }
+          - { name: year, label: 年份, type: string }
+          - { name: url, label: 链接, type: string }
       - name: body
         label: 正文
         type: rich-text
@@ -79,6 +101,17 @@ content:
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
       - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
+      - name: references
+        label: 参考资料
+        type: object
+        list: true
+        description: 填写后文章底部显示「参考资料」栏，留空不显示；每条可只填部分字段
+        fields:
+          - { name: authors, label: 作者, type: string }
+          - { name: title, label: 标题, type: string }
+          - { name: source, label: 期刊 / 出版方, type: string }
+          - { name: year, label: 年份, type: string }
+          - { name: url, label: 链接, type: string }
       - name: body
         label: 正文
         type: rich-text
@@ -105,6 +138,17 @@ content:
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
       - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
+      - name: references
+        label: 参考资料
+        type: object
+        list: true
+        description: 填写后文章底部显示「参考资料」栏，留空不显示；每条可只填部分字段
+        fields:
+          - { name: authors, label: 作者, type: string }
+          - { name: title, label: 标题, type: string }
+          - { name: source, label: 期刊 / 出版方, type: string }
+          - { name: year, label: 年份, type: string }
+          - { name: url, label: 链接, type: string }
       - name: body
         label: 正文
         type: rich-text

@@ -23,7 +23,7 @@ publishDir = 'docs'
   ordered = false
 
 [params]
-  tagline = '理法方药博客'
+  tagline = '中医中文博客'
   latin = 'JIAYI · TRADITIONAL CHINESE MEDICINE'
   description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。从理、法、方、药四门入手，读经典、辨病机、识方药，把中医的辨证思路一步步理清楚。'
   dateFormat = '2006 年 1 月 2 日'
