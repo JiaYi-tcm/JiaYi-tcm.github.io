@@ -1,0 +1,227 @@
+{{ define "main" }}
+{{- $data := hugo.Data.tiandi -}}
+{{- $book := dict -}}
+{{- range $data.books -}}
+  {{- if eq .slug $.Params.book -}}
+    {{- $book = . -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $book.slug -}}
+  <div class="wrap section-content prose">
+    <p>未找到这本书的原文配置，请从「天地」栏目重新进入。</p>
+    <p><a href="/tiandi/">返回天地</a></p>
+  </div>
+{{- else -}}
+<div class="wrap reader-page">
+  <nav class="reader-back" aria-label="返回"><a href="/tiandi/">← 返回天地</a></nav>
+
+  <header class="reader-head">
+    <p class="tiandi-kicker">THE SHELF <span aria-hidden="true">·</span> 在线阅读</p>
+    <h1>{{ $book.title }}</h1>
+    <p class="reader-meta">{{ $book.category }} <span aria-hidden="true">·</span> 原文整理自 TCM.Skill</p>
+    <div class="reader-actions">
+      <a class="reader-source" href="{{ $book.repo }}" target="_blank" rel="noopener noreferrer">查看原文仓库 <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <div class="reader-layout">
+    <div class="reader-main">
+      <div class="reader-toolbar">
+        <div class="reader-toolbar-group" aria-label="字号调节">
+          <button type="button" class="reader-size-btn" data-size="-1" aria-label="缩小字号">A−</button>
+          <button type="button" class="reader-size-btn" data-size="1" aria-label="放大字号">A+</button>
+        </div>
+        <span class="reader-status" id="reader-status">正在载入原文…</span>
+      </div>
+
+      <nav class="reader-chapters" id="reader-chapters" aria-label="篇章目录">
+        <p class="reader-chapters-title">目录</p>
+      </nav>
+
+      <article class="reader-text" id="reader-text" tabindex="-1" aria-live="polite"></article>
+    </div>
+
+    <aside class="reader-ai" aria-labelledby="reader-ai-title">
+      <header class="reader-ai-head">
+        <p class="tiandi-kicker">THE PRACTICE <span aria-hidden="true">·</span> 边读边练</p>
+        <h2 id="reader-ai-title">AI 带练</h2>
+        <p>把《{{ $book.title }}》带进练习，先自己答，再让 Copilot 对照原文点评。</p>
+      </header>
+
+      <div class="reader-ai-spaces">
+        {{- range $space := $data.spaces }}
+          {{- $url := $space.url | default "" -}}
+          {{- $ready := and $url (not (strings.Contains $url "REPLACE_WITH_NUMBER")) -}}
+          {{- $prompt := printf "我正在读《%s》。%s" $book.title $space.prompt -}}
+          <article class="reader-ai-space">
+            <div class="reader-ai-space-top">
+              <span class="space-level">{{ $space.level }}</span>
+              <span class="space-latin">{{ $space.latin }}</span>
+            </div>
+            <h3>{{ $space.name }}</h3>
+            <p class="reader-ai-prompt">{{ $prompt }}</p>
+            <div class="reader-ai-actions">
+              <button type="button" class="reader-ai-copy" data-prompt="{{ $prompt }}">复制提示词</button>
+              {{- if $ready }}
+                <a class="reader-ai-enter" href="{{ $url }}" target="_blank" rel="noopener noreferrer">进入 Space <span aria-hidden="true">↗</span></a>
+              {{- else }}
+                <span class="reader-ai-enter reader-ai-enter-pending">Space 待配置</span>
+              {{- end }}
+            </div>
+          </article>
+        {{- end }}
+      </div>
+
+      <p class="reader-ai-note">练习需 GitHub 账号并开通 Copilot（Free 即可），额度计入访客自己的账号。AI 输出仅供参考，不构成诊疗建议。</p>
+
+      {{- $source := site.Params.tiandi.skillSource -}}
+      {{- with $source.url }}
+        <a class="skill-source" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="查看 Skill 来源仓库 {{ $source.name }}">
+          <svg class="skill-source-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+          </svg>
+          <span class="skill-source-copy">{{ $source.label | default "Skill 来源" }} <span aria-hidden="true">·</span> {{ $source.name }}</span>
+          <span class="skill-source-arrow" aria-hidden="true">↗</span>
+        </a>
+      {{- end }}
+    </aside>
+  </div>
+
+  <footer class="reader-foot">
+    文本由 <a href="https://github.com/YuanZHAO321/TCM.Skill" target="_blank" rel="noopener noreferrer">TCM.Skill</a> 整理，采用
+    <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
+    授权；仅供个人学习，不构成诊疗建议。
+  </footer>
+</div>
+
+<script>
+(function () {
+  var path = {{ printf "%q" (printf "/tiandi/books/%s.txt" $book.slug) }};
+  var textEl = document.getElementById('reader-text');
+  var navEl = document.getElementById('reader-chapters');
+  var statusEl = document.getElementById('reader-status');
+  var size = 1.05;
+  var chapters = [];
+
+  function splitChapters(raw) {
+    var lines = raw.replace(/\r\n?/g, '\n').split('\n');
+    var out = [];
+    var current = null;
+    lines.forEach(function (line) {
+      var trimmed = line.trim();
+      if (!trimmed) return;
+      if (/^书名[：:]/.test(trimmed) || /^作者[：:]/.test(trimmed)) return;
+      var isHeading = line === line.trimStart() &&
+        trimmed.length <= 24 &&
+        !/[，。；：、？！,.;:!?]/.test(trimmed);
+      if (isHeading) {
+        current = { title: trimmed, paragraphs: [] };
+        out.push(current);
+      } else {
+        if (!current) {
+          current = { title: '开篇', paragraphs: [] };
+          out.push(current);
+        }
+        current.paragraphs.push(trimmed);
+      }
+    });
+    return out;
+  }
+
+  function render(raw) {
+    chapters = splitChapters(raw);
+    chapters.forEach(function (chapter, index) {
+      var section = document.createElement('section');
+      section.className = 'reader-section';
+      section.id = 'chapter-' + index;
+
+      var heading = document.createElement('h2');
+      heading.textContent = chapter.title;
+      section.appendChild(heading);
+
+      chapter.paragraphs.forEach(function (paragraph) {
+        var p = document.createElement('p');
+        p.textContent = paragraph;
+        section.appendChild(p);
+      });
+      textEl.appendChild(section);
+
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = chapter.title;
+      button.addEventListener('click', function () {
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      navEl.appendChild(button);
+    });
+    updateProgress();
+  }
+
+  function updateProgress() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var percent = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 100;
+    var active = 0;
+    chapters.forEach(function (_, index) {
+      var section = document.getElementById('chapter-' + index);
+      if (section && section.getBoundingClientRect().top <= 140) active = index;
+    });
+    Array.prototype.forEach.call(navEl.querySelectorAll('button'), function (button, index) {
+      button.classList.toggle('is-active', index === active);
+    });
+    statusEl.textContent = '共 ' + chapters.length + ' 篇 · 已读 ' + percent + '%';
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(area);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-size]'), function (button) {
+    button.addEventListener('click', function () {
+      var delta = parseFloat(button.getAttribute('data-size'));
+      size = Math.max(0.9, Math.min(1.5, size + delta * 0.1));
+      textEl.style.setProperty('--reader-size', size.toFixed(2) + 'rem');
+    });
+  });
+  textEl.style.setProperty('--reader-size', size.toFixed(2) + 'rem');
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-prompt]'), function (button) {
+    button.addEventListener('click', function () {
+      copyText(button.getAttribute('data-prompt'));
+      var original = button.textContent;
+      button.textContent = '已复制';
+      window.setTimeout(function () { button.textContent = original; }, 1500);
+    });
+  });
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+
+  fetch(path)
+    .then(function (response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.text();
+    })
+    .then(render)
+    .catch(function () {
+      textEl.textContent = '原文加载失败，请检查网络或稍后再试。';
+      statusEl.textContent = '加载失败';
+    });
+})();
+</script>
+{{- end -}}
+{{ end }}

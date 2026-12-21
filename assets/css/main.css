@@ -3650,3 +3650,333 @@ a.page-link:hover {
     transform: none;
   }
 }
+
+/* ---------- 天地 · 在线阅读 ---------- */
+
+.reader-page {
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+
+.reader-back {
+  margin-bottom: 1.4rem;
+}
+
+.reader-back a {
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.reader-back a:hover {
+  color: var(--jade);
+}
+
+.reader-head {
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.reader-head h1 {
+  margin: 0.25rem 0 0.4rem;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  letter-spacing: 0.06em;
+}
+
+.reader-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.reader-actions {
+  margin-top: 1rem;
+}
+
+.reader-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reader-source:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.reader-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 1.8rem);
+  align-items: start;
+}
+
+.reader-main {
+  min-width: 0;
+}
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 1.2rem 0 0.8rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--paper-deep);
+}
+
+.reader-toolbar-group {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.reader-size-btn {
+  min-width: 2.2rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.reader-size-btn:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.reader-status {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface);
+  max-height: 7.5rem;
+  overflow-y: auto;
+}
+
+.reader-chapters-title {
+  flex: 0 0 auto;
+  margin: 0 0.3rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.reader-chapters button {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.reader-chapters button:hover,
+.reader-chapters button.is-active {
+  border-color: var(--jade);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.reader-text {
+  min-height: 24rem;
+  padding: clamp(1.2rem, 3vw, 2.2rem);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface-strong);
+  box-shadow: var(--shadow-card);
+}
+
+.reader-section + .reader-section {
+  margin-top: 2.4rem;
+  padding-top: 1.6rem;
+  border-top: 1px dashed var(--line);
+}
+
+.reader-section h2 {
+  margin: 0 0 1rem;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.reader-section p {
+  margin: 0 0 0.9rem;
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: var(--reader-size, 1.05rem);
+  line-height: 1.95;
+  text-indent: 2em;
+  overflow-wrap: anywhere;
+}
+
+/* 右侧 AI 带练栏 */
+.reader-ai {
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.reader-ai-head h2 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  letter-spacing: 0.05em;
+}
+
+.reader-ai-head p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.reader-ai-spaces {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.1rem;
+}
+
+.reader-ai-space {
+  padding: 0.85rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.6rem;
+  background: var(--surface-strong);
+}
+
+.reader-ai-space-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.reader-ai-space h3 {
+  margin: 0.35rem 0 0.4rem;
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+}
+
+.reader-ai-prompt {
+  margin: 0 0 0.7rem;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.reader-ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.reader-ai-copy {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--jade);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--jade);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reader-ai-copy:hover {
+  background: var(--jade-soft);
+}
+
+.reader-ai-enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: var(--jade);
+  color: var(--accent-contrast);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.reader-ai-enter:hover {
+  background: var(--ink);
+}
+
+.reader-ai-enter-pending {
+  background: var(--paper-deep);
+  color: var(--muted);
+}
+
+.reader-ai .skill-source {
+  display: inline-flex;
+  margin-top: 0.9rem;
+}
+
+.reader-ai-note {
+  margin: 1rem 0 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--gold);
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.7;
+}
+
+.reader-foot {
+  margin-top: 1.4rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.8;
+}
+
+.reader-foot a {
+  color: var(--jade);
+}
+
+@media (max-width: 1080px) {
+  .reader-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .reader-ai {
+    position: static;
+  }
+}

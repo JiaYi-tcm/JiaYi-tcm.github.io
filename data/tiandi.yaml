@@ -1,5 +1,5 @@
-# 天地栏目数据：书籍链接与 Copilot Space 练习入口
-# 书名链接指向本仓库 tiandi-books/ 目录；Space 链接填好 REPLACE_WITH_NUMBER 后即自动启用。
+# 天地栏目数据：书籍、在线阅读与 Copilot Space 练习入口
+# 书的 slug 对应静态原文 static/tiandi/books/<slug>.txt 和阅读页 /tiandi/<slug>/；repo 为原书出处。
 
 latin: "HEAVEN & EARTH"
 numeral: 伍
@@ -8,29 +8,255 @@ books:
   - title: 黄帝内经·素问
     mark: 素问
     category: 经典
+    slug: neijing-suwei
     summary: 阴阳五行、藏象病机与四时养生，读经典先立其大要。
-    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/neijing-suwei.md"
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/黄帝内经素问.txt"
+  - title: 黄帝内经·灵枢
+    mark: 灵枢
+    category: 经典
+    slug: huangdi-neijing-lingshu
+    summary: 侧重经络针灸与刺法，与《素问》互为姐妹篇。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/黄帝内经灵枢.txt"
   - title: 伤寒论
     mark: 伤寒
     category: 经典
+    slug: shanghan-lun
     summary: 六经辨证与方证相应，适合做病案推演与辨证练习。
-    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/shanghan-lun.md"
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/伤寒论.txt"
   - title: 金匮要略
     mark: 金匮
     category: 经典
+    slug: jingui-yaolue
     summary: 杂病辨证与方药加减，可与《伤寒论》对照阅读。
-    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/jingui-yaolue.md"
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/金匮要略.txt"
+  - title: 难经
+    mark: 难经
+    category: 经典
+    slug: nanjing
+    summary: 问答体经典，补《内经》之未备，重在脉学与脏腑。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/难经.txt"
   - title: 神农本草经
     mark: 本草
     category: 本草
+    slug: shennong-bencao
     summary: 药物性味与主治源流，用来核对药性与归类记忆。
-    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/shennong-bencao.md"
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/神农本草经.txt"
+  - title: 中医基础理论
+    mark: 基础
+    category: 教材
+    slug: zhongyi-jichulilun
+    summary: 阴阳五行、藏象气血的基本概念，入门先读。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中医基础理论》.txt"
+  - title: 中医诊断学
+    mark: 诊法
+    category: 教材
+    slug: zhongyi-zhenduanxue
+    summary: 望闻问切与辨证方法，训练四诊合参。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中医诊断学》.txt"
+  - title: 中医内科学
+    mark: 内科
+    category: 教材
+    slug: zhongyi-neikexue
+    summary: 内科病证的辨证论治纲要，教材式系统梳理。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中医内科学》.txt"
+  - title: 中医内科学（七版）
+    mark: 内科
+    category: 教材
+    slug: zhongyi-neikexue-qiban
+    summary: 七版教材的内科病证，与通行本对照参看。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中医内科学》七版.txt"
+  - title: 中药学
+    mark: 中药
+    category: 教材
+    slug: zhongyaoxue
+    summary: 药物性味归经与功效主治，药性记忆的底本。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中药学》.txt"
+  - title: 中药学（七版）
+    mark: 中药
+    category: 教材
+    slug: zhongyaoxue-qiban
+    summary: 七版教材的中药条目，与通行本对照参看。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中药学》七版.txt"
+  - title: 方剂学（七版）
+    mark: 方剂
+    category: 教材
+    slug: fangjixue-qiban
+    summary: 七版教材的方剂分类与配伍意义。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《方剂学》七版.txt"
+  - title: 针灸学
+    mark: 针灸
+    category: 教材
+    slug: zhenjiuxue
+    summary: 经络腧穴与针法灸法的系统教材。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《针灸学》.txt"
+  - title: 中医养生学
+    mark: 养生
+    category: 教材
+    slug: zhongyi-yangshengxue
+    summary: 四时调摄与起居饮食，讲「治未病」的日常功夫。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中医养生学》.txt"
+  - title: 中医饮食营养学
+    mark: 食养
+    category: 教材
+    slug: zhongyi-yinshiyingyangxue
+    summary: 食性食忌与药膳配伍，从日常饮食看调养。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/《中医饮食营养学》.txt"
+  - title: 本草纲目
+    mark: 纲目
+    category: 本草
+    slug: bencao-gangmu
+    summary: 李时珍集大成本草，药物数目宏富。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/本草纲目.txt"
+  - title: 本草纲目拾遗
+    mark: 拾遗
+    category: 本草
+    slug: bencao-gangmu-shiyi
+    summary: 赵学敏补《纲目》未收之药。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/本草纲目拾遗.txt"
+  - title: 本草备要
+    mark: 备要
+    category: 本草
+    slug: bencao-beiyao
+    summary: 汪昂节要本草，性味主治简明便于记诵。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/本草备要.txt"
+  - title: 本草正义
+    mark: 正义
+    category: 本草
+    slug: bencao-zhengyi
+    summary: 张山雷对本草性味的考订与发挥。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/本草正义.txt"
+  - title: 医方集解
+    mark: 集解
+    category: 方剂
+    slug: yifang-jijie
+    summary: 汪昂按功效分类诸方并逐方解释。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/医方集解.txt"
+  - title: 成方切用
+    mark: 切用
+    category: 方剂
+    slug: chengfang-qieyong
+    summary: 按病证选方、随证加减的实用方书。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/成方切用.txt"
+  - title: 方剂辞典
+    mark: 辞典
+    category: 方剂
+    slug: fangji-cidian
+    summary: 方剂条目检索工具，方便按名查方。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/方剂辞典.txt"
+  - title: 汤头歌诀
+    mark: 汤头
+    category: 方剂
+    slug: tangtou-gejue
+    summary: 汪昂编方剂歌诀，便于诵记。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/汤头歌诀.txt"
   - title: 温病条辨
     mark: 温病
     category: 温病
+    slug: wenbing-tiaobian
     summary: 三焦辨证与温热病传变，作为经典之外的补充读本。
-    repo: "https://github.com/JiaYi-tcm/JiaYi-tcm.github.io/tree/main/tiandi-books/wenbing-tiaobian.md"
-
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/温病条辨.txt"
+  - title: 温热论
+    mark: 温热
+    category: 温病
+    slug: wenre-lun
+    summary: 叶天士温病辨证纲要，卫气营血的源头。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/温热论.txt"
+  - title: 温热经纬
+    mark: 经纬
+    category: 温病
+    slug: wenre-jingwei
+    summary: 王孟英汇纂温热病学说，以经纬分编。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/温热经纬.txt"
+  - title: 温疫论
+    mark: 温疫
+    category: 温病
+    slug: wenyi-lun
+    summary: 吴又可论瘟疫病因与达原饮，疫病专著。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/温疫论.txt"
+  - title: 湿热病篇
+    mark: 湿热
+    category: 温病
+    slug: shire-bingpian
+    summary: 薛生白论湿热病证治，温病湿热专题。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/湿热病篇.txt"
+  - title: 丹溪心法
+    mark: 丹溪
+    category: 医论
+    slug: danxi-xinfa
+    summary: 朱丹溪滋阴降火一派的临证心法。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/丹溪心法.txt"
+  - title: 医学心悟
+    mark: 心悟
+    category: 医论
+    slug: yixue-xinwu
+    summary: 程国彭论医八法与临证心得，简明易读。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/医学心悟.txt"
+  - title: 医学衷中参西录
+    mark: 衷中
+    category: 医论
+    slug: yixue-zhongzhong-canxilu
+    summary: 张锡纯中西汇通的临证实录与方解。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/医学衷中参西录.txt"
+  - title: 医林改错
+    mark: 改错
+    category: 医论
+    slug: yilin-gaicuo
+    summary: 王清任订正解剖、倡瘀血证治，附逐瘀诸方。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/医林改错.txt"
+  - title: 脾胃论
+    mark: 脾胃
+    category: 医论
+    slug: piwei-lun
+    summary: 李东垣补土派代表作，重在脾胃升降。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/脾胃论.txt"
+  - title: 诸病源候论
+    mark: 源候
+    category: 医论
+    slug: zhubing-yuanhoulun
+    summary: 巢元方论诸病病因与证候，病源学专著。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/诸病源候论.txt"
+  - title: 医宗金鉴
+    mark: 金鉴
+    category: 综合
+    slug: yizong-jinjian
+    summary: 宫廷编纂的中医各科纲要，内容宏富。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/医宗金鉴.txt"
+  - title: 傅青主女科
+    mark: 女科
+    category: 妇科
+    slug: fuqingzhu-nuke
+    summary: 妇科经带胎产的辨证与方药，女科专项。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/傅青主女科.txt"
+  - title: 外科正宗
+    mark: 外科
+    category: 外科
+    slug: waike-zhengzong
+    summary: 陈实功外科疮疡诊治与手术方法的集成。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/外科正宗.txt"
+  - title: 针灸大成
+    mark: 大成
+    category: 针灸
+    slug: zhenjiu-dacheng
+    summary: 杨继洲集针灸学之大成，取穴与手法详备。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/针灸大成.txt"
+  - title: 针灸甲乙经
+    mark: 甲乙
+    category: 针灸
+    slug: zhenjiu-jiayijing
+    summary: 皇甫谧编定经络腧穴，针灸学奠基之作。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/针灸甲乙经.txt"
+  - title: 濒湖脉学
+    mark: 脉学
+    category: 诊法
+    slug: binhu-maixue
+    summary: 李时珍论脉象与主病，脉诊歌诀。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/濒湖脉学.txt"
+  - title: 脉经
+    mark: 脉经
+    category: 诊法
+    slug: maijing
+    summary: 王叔和集脉学大成，脉象辨别的经典。
+    repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/脉经.txt"
 spaces:
   - name: 辨证带练
     latin: CASE DRILL

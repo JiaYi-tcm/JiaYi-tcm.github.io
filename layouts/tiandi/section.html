@@ -28,12 +28,12 @@
     </header>
     <div class="book-grid">
       {{- range $book := $data.books }}
-        <a class="book-card" href="{{ $book.repo }}" target="_blank" rel="noopener noreferrer">
+        <a class="book-card" href="{{ with $book.slug }}{{ printf "/tiandi/%s/" . }}{{ else }}{{ $book.repo }}{{ end }}"{{ if not $book.slug }} target="_blank" rel="noopener noreferrer"{{ end }}>
           <span class="book-mark" aria-hidden="true">{{ $book.mark }}</span>
           <span class="book-cat">{{ $book.category }}</span>
           <h3>{{ $book.title }}</h3>
           <p>{{ $book.summary }}</p>
-          <span class="book-foot">查看仓库 <span aria-hidden="true">↗</span></span>
+          <span class="book-foot">{{ with $book.slug }}在线阅读{{ else }}查看仓库{{ end }} <span aria-hidden="true">↗</span></span>
         </a>
       {{- end }}
     </div>
