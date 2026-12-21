@@ -23,6 +23,7 @@ content:
       - { name: draft, label: 草稿, type: boolean, default: false }
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
+      - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - name: body
         label: 正文
         type: rich-text
@@ -45,6 +46,7 @@ content:
       - { name: draft, label: 草稿, type: boolean, default: false }
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
+      - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - name: body
         label: 正文
         type: rich-text
@@ -67,6 +69,7 @@ content:
       - { name: draft, label: 草稿, type: boolean, default: false }
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
+      - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - name: body
         label: 正文
         type: rich-text
@@ -89,6 +92,7 @@ content:
       - { name: draft, label: 草稿, type: boolean, default: false }
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
+      - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - name: body
         label: 正文
         type: rich-text
