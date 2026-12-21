@@ -23,14 +23,14 @@
   {{- range $topPosts }}
     {{- $ranked = $ranked | append (dict "num" (int (.Params.topnum | default 999)) "page" .) -}}
   {{- end }}
-  {{- with first 4 (sort $ranked "num" "asc") }}
+  {{- $shown := first 4 (sort $ranked "num" "asc") }}
   <section class="pinned-shelf" aria-labelledby="pinned-title">
     <div class="pinned-head">
       <p class="pinned-kicker">FEATURED <span aria-hidden="true">·</span> 本册置顶</p>
       <h2 id="pinned-title">置顶文章</h2>
     </div>
     <div class="pinned-grid">
-      {{- range . }}
+      {{- range $shown }}
         {{- with .page }}
           <a class="pinned-card" href="{{ .RelPermalink }}">
             <span class="pinned-badge">置顶</span>
@@ -40,7 +40,7 @@
           </a>
         {{- end }}
       {{- end }}
-      {{- $rest := sub 4 (len .) -}}
+      {{- $rest := sub 4 (len $shown) -}}
       {{- if gt $rest 0 -}}
         {{- range (seq $rest) }}
           <div class="pinned-card pinned-empty">
@@ -50,7 +50,6 @@
       {{- end }}
     </div>
   </section>
-  {{- end }}
 
   {{- $paginator := .Paginate .RegularPages }}
   {{- if $paginator.Pages }}
