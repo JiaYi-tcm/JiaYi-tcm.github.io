@@ -1235,7 +1235,7 @@ img {
   gap: 1.25rem;
 }
 
-/* ---------- 栏目页 · 四册置顶 ---------- */
+/* ---------- 栏目页 · 本册置顶 ---------- */
 
 .pinned-shelf {
   margin-bottom: clamp(2.2rem, 4vw, 3.2rem);
@@ -1348,7 +1348,6 @@ a.pinned-card:hover {
 }
 
 .pinned-empty-text {
-  margin-top: 0.55rem;
   color: var(--muted);
   font-size: 0.82rem;
   letter-spacing: 0.1em;
@@ -1780,39 +1779,44 @@ a.page-link:hover {
 }
 
 .article {
+  grid-area: body;
   max-width: 48rem;
   margin-inline: auto;
   padding-block: clamp(1.6rem, 4vw, 2.7rem) 0;
 }
 
-/* 正文仍居中于 48rem，右侧 11rem 留给「本页目录」。 */
+/* 正文居中于 48rem，左右各留 11rem；目录只占右侧留白的一小部分。 */
 .article-layout {
   display: grid;
   grid-template-columns: 11rem minmax(0, 48rem) 11rem;
+  grid-template-areas: ". body toc";
   align-items: start;
+  justify-content: center;
 }
 
 .article-toc {
+  grid-area: toc;
   position: sticky;
-  top: 6rem;
+  top: 4.5rem;
+  width: 9rem;
   margin-top: clamp(1.6rem, 4vw, 2.7rem);
-  padding-left: 1.35rem;
+  padding-left: 0.75rem;
   border-left: 1px solid var(--line);
 }
 
 .toc-nav {
-  max-height: calc(100vh - 12rem);
+  max-height: calc(100vh - 9rem);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
 
 .toc-title {
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.6rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   line-height: 1.7;
 }
 
@@ -1823,7 +1827,7 @@ a.page-link:hover {
 }
 
 .toc-nav ul ul {
-  padding-left: 0.8rem;
+  padding-left: 0.55rem;
 }
 
 .toc-nav li {
@@ -1832,10 +1836,10 @@ a.page-link:hover {
 
 .toc-nav a {
   display: block;
-  padding: 0.3rem 0;
+  padding: 0.22rem 0;
   color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.6;
+  font-size: 0.7rem;
+  line-height: 1.55;
   text-decoration: none;
   transition: color 0.2s ease;
 }
@@ -1843,9 +1847,9 @@ a.page-link:hover {
 .toc-nav a::before {
   content: "";
   display: inline-block;
-  width: 0.3rem;
-  height: 0.3rem;
-  margin-right: 0.5rem;
+  width: 0.24rem;
+  height: 0.24rem;
+  margin-right: 0.38rem;
   border-radius: 50%;
   background: var(--line);
   vertical-align: 0.14em;
@@ -2800,6 +2804,7 @@ a.page-link:hover {
 @media (max-width: 1200px) {
   .article-layout {
     grid-template-columns: minmax(0, 48rem);
+    grid-template-areas: "body";
     justify-content: center;
   }
 

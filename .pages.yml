@@ -15,7 +15,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, tags]
+      fields: [title, date, author, top, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -24,6 +24,8 @@ content:
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
+      - { name: author, label: 作者, type: string, default: 易 }
+      - { name: top, label: 本册置顶, type: boolean, default: false }
       - name: body
         label: 正文
         type: rich-text
@@ -38,7 +40,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, tags]
+      fields: [title, date, author, top, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -47,6 +49,8 @@ content:
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
+      - { name: author, label: 作者, type: string, default: 易 }
+      - { name: top, label: 本册置顶, type: boolean, default: false }
       - name: body
         label: 正文
         type: rich-text
@@ -61,7 +65,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, tags]
+      fields: [title, date, author, top, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -70,6 +74,8 @@ content:
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
+      - { name: author, label: 作者, type: string, default: 易 }
+      - { name: top, label: 本册置顶, type: boolean, default: false }
       - name: body
         label: 正文
         type: rich-text
@@ -84,7 +90,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, tags]
+      fields: [title, date, author, top, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -93,6 +99,8 @@ content:
       - { name: description, label: 摘要, type: text }
       - { name: tags, label: 标签, type: string, list: true }
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
+      - { name: author, label: 作者, type: string, default: 易 }
+      - { name: top, label: 本册置顶, type: boolean, default: false }
       - name: body
         label: 正文
         type: rich-text

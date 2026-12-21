@@ -3,6 +3,7 @@ title: 生姜：从厨房到本草
 date: 2026-12-15T08:00:00+08:00
 draft: false
 description: 辛温发散，是生姜的性情。在中医眼里，它既是日日可见的调味品，也是一味常用的本草。
+author: 易
 tags: [本草, 生姜, 药食同源]
 aliases: [/bencao/ginger/]
 ---

@@ -3,6 +3,7 @@ title: 阴阳：不是非黑即白，而是此消彼长
 date: 2026-12-16T09:00:00+08:00
 draft: false
 description: 阴阳学说讲的不是两种东西的对立，而是同一事物内部两种力量的消长与转化。
+author: 易
 tags: [阴阳, 中医基础, 黄帝内经]
 aliases: [/yili/yinyang/]
 ---

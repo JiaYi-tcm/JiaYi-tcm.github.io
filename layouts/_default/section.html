@@ -17,34 +17,34 @@
     <div class="section-intro prose">{{ . }}</div>
   {{- end }}
 
-  {{- $pinned := site.Params.pinned | default dict -}}
+  {{- /* 置顶栏只取本栏目 front matter 中 top: true 的文章，最多四格。 */ -}}
+  {{- $topPosts := where (where site.RegularPages "Section" .Section) "Params.top" true -}}
+  {{- with first 4 $topPosts }}
   <section class="pinned-shelf" aria-labelledby="pinned-title">
     <div class="pinned-head">
-      <p class="pinned-kicker">FEATURED <span aria-hidden="true">·</span> 四册各一</p>
+      <p class="pinned-kicker">FEATURED <span aria-hidden="true">·</span> 本册置顶</p>
       <h2 id="pinned-title">置顶文章</h2>
     </div>
     <div class="pinned-grid">
-      {{- range $col := site.Params.columns }}
-        {{- $post := "" -}}
-        {{- with index $pinned $col.slug -}}
-          {{- $post = site.GetPage . -}}
-        {{- end -}}
-        {{- with $post }}
-          <a class="pinned-card" href="{{ .RelPermalink }}">
-            <span class="pinned-badge">置顶</span>
-            <span class="pinned-col">{{ $col.numeral }} · {{ $col.name }}</span>
-            <span class="pinned-title">{{ .Title }}</span>
-            <span class="pinned-more">阅读全文 <span aria-hidden="true">→</span></span>
-          </a>
-        {{- else }}
+      {{- range . }}
+        <a class="pinned-card" href="{{ .RelPermalink }}">
+          <span class="pinned-badge">置顶</span>
+          <span class="pinned-col">{{ .Date.Format "2006.01.02" }}</span>
+          <span class="pinned-title">{{ .Title }}</span>
+          <span class="pinned-more">阅读全文 <span aria-hidden="true">→</span></span>
+        </a>
+      {{- end }}
+      {{- $rest := sub 4 (len .) -}}
+      {{- if gt $rest 0 -}}
+        {{- range (seq $rest) }}
           <div class="pinned-card pinned-empty">
-            <span class="pinned-col">{{ $col.numeral }} · {{ $col.name }}</span>
             <span class="pinned-empty-text">暂未置顶</span>
           </div>
         {{- end }}
       {{- end }}
     </div>
   </section>
+  {{- end }}
 
   {{- $paginator := .Paginate .RegularPages }}
   {{- if $paginator.Pages }}

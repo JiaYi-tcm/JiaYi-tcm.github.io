@@ -1,5 +1,6 @@
-{{ define "main" }}
+{{- define "main" }}
 {{- $section := .CurrentSection -}}
+{{- $author := .Params.author | default (site.Params.author | default "易") -}}
 <div class="article-page">
   <div class="wrap">
     <nav class="breadcrumbs" aria-label="面包屑导航">
@@ -23,7 +24,7 @@
             <p class="article-lead">{{ . }}</p>
           {{- end }}
           <div class="article-meta">
-            <span class="article-author"><span class="author-mark" aria-hidden="true">易</span>{{ site.Params.author | default "易" }}</span>
+            <span class="article-author"><span class="author-mark" aria-hidden="true">{{ truncate 1 $author }}</span>{{ $author }}</span>
             {{- if not .Date.IsZero }}
               <span class="meta-sep" aria-hidden="true"></span>
               <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format (site.Params.dateFormat | default "2006-01-02") }}</time>

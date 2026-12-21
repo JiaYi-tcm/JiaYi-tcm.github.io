@@ -3,6 +3,7 @@ title: 山药：一味平和的日常本草
 date: 2026-12-10T10:00:00+08:00
 draft: false
 description: 不寒不燥，补而不腻。山药是药食同源里最家常的一味，也藏着不少用法上的讲究。
+author: 易
 tags: [本草, 山药, 药食同源]
 aliases: [/bencao/shanyao/]
 ---

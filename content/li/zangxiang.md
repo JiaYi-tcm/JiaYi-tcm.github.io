@@ -3,6 +3,7 @@ title: 藏象：五脏不是五个零件
 date: 2026-12-12T09:20:00+08:00
 draft: false
 description: 中医说的心、肝、脾、肺、肾，既指向解剖器官，更是一组以功能为核心的系统。
+author: 易
 tags: [藏象, 五脏, 中医基础]
 aliases: [/yili/zangxiang/]
 ---
