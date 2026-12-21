@@ -1,5 +1,5 @@
 # =============================================================================
-# 甲乙 · 中医文化笔记 —— Hugo 站点配置
+# 甲乙 · 中医文化博客 —— Hugo 站点配置
 # 文档：https://gohugo.io/configuration/
 # =============================================================================
 
@@ -16,8 +16,14 @@ enableRobotsTXT = true
 # 本地构建输出到 docs/；CI 用 --destination ./public 覆盖后上传 Pages artifact。
 publishDir = 'docs'
 
+# 文章目录（TOC）：只收集 h2/h3，供文章页右侧的「本页目录」快速定位。
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 3
+  ordered = false
+
 [params]
-  tagline = '理法方药笔记'
+  tagline = '理法方药博客'
   latin = 'JIAYI · TRADITIONAL CHINESE MEDICINE'
   description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。从理、法、方、药四门入手，读经典、辨病机、识方药，把中医的辨证思路一步步理清楚。'
   dateFormat = '2006 年 1 月 2 日'

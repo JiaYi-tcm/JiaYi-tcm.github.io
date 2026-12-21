@@ -1,5 +1,5 @@
 /* ==========================================================================
-   甲乙 · 中医文化笔记
+   甲乙 · 中医文化博客
    视觉主题：宣纸底色、松烟墨绿、朱砂印红，辅以赭石与本草青。
    浅色 / 深色自动跟随系统；修改配色只需调整 :root 中的变量。
    ========================================================================== */
@@ -1587,6 +1587,87 @@ a.page-link:hover {
   padding-block: clamp(1.6rem, 4vw, 2.7rem) 0;
 }
 
+/* 正文仍居中于 48rem，右侧 11rem 留给「本页目录」。 */
+.article-layout {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 48rem) 11rem;
+  align-items: start;
+}
+
+.article-toc {
+  position: sticky;
+  top: 6rem;
+  margin-top: clamp(1.6rem, 4vw, 2.7rem);
+  padding-left: 1.35rem;
+  border-left: 1px solid var(--line);
+}
+
+.toc-nav {
+  max-height: calc(100vh - 12rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.toc-title {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.7;
+}
+
+.toc-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.toc-nav ul ul {
+  padding-left: 0.8rem;
+}
+
+.toc-nav li {
+  margin: 0;
+}
+
+.toc-nav a {
+  display: block;
+  padding: 0.3rem 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.toc-nav a::before {
+  content: "";
+  display: inline-block;
+  width: 0.3rem;
+  height: 0.3rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--line);
+  vertical-align: 0.14em;
+  transition: background 0.2s ease;
+}
+
+.toc-nav a:hover,
+.toc-nav a.is-active {
+  color: var(--accent);
+}
+
+.toc-nav a:hover::before,
+.toc-nav a.is-active::before {
+  background: var(--accent);
+}
+
+.toc-nav a.is-active {
+  font-weight: 700;
+}
+
 .article-category {
   display: flex;
   flex-wrap: wrap;
@@ -2516,6 +2597,18 @@ a.page-link:hover {
 }
 
 /* ---------- 响应式 ---------- */
+
+/* 窄屏不显示目录，正文回到居中单列。 */
+@media (max-width: 1200px) {
+  .article-layout {
+    grid-template-columns: minmax(0, 48rem);
+    justify-content: center;
+  }
+
+  .article-toc {
+    display: none;
+  }
+}
 
 @media (max-width: 900px) {
   .column-grid {

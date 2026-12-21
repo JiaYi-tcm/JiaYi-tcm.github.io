@@ -1,0 +1,37 @@
+{{- /* 文章页右侧「本页目录」：仅在正文有 h2/h3 标题时渲染。 */ -}}
+{{- $toc := .TableOfContents -}}
+{{- if strings.Contains $toc "<li" -}}
+<aside class="article-toc" aria-label="本页目录">
+  <p class="toc-title">本页目录</p>
+  <div class="toc-nav">{{ $toc }}</div>
+</aside>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('#TableOfContents a[href^="#"]'));
+  if (!links.length) return;
+  var box = document.querySelector('.toc-nav');
+  var targets = links.map(function (a) {
+    return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+  });
+  function update() {
+    var active = 0;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i] && targets[i].getBoundingClientRect().top <= 140) active = i;
+    }
+    links.forEach(function (a, i) {
+      if (i === active) a.classList.add('is-active');
+      else a.classList.remove('is-active');
+    });
+    if (box) {
+      var link = links[active].getBoundingClientRect();
+      var view = box.getBoundingClientRect();
+      if (link.top < view.top) box.scrollTop -= (view.top - link.top + 8);
+      else if (link.bottom > view.bottom) box.scrollTop += (link.bottom - view.bottom + 8);
+    }
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+{{- end -}}
