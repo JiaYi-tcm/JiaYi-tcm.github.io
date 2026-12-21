@@ -15,7 +15,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, author, top, tags]
+      fields: [title, date, author, top, topnum, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -26,6 +26,7 @@ content:
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
+      - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
       - name: body
         label: 正文
         type: rich-text
@@ -40,7 +41,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, author, top, tags]
+      fields: [title, date, author, top, topnum, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -51,6 +52,7 @@ content:
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
+      - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
       - name: body
         label: 正文
         type: rich-text
@@ -65,7 +67,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, author, top, tags]
+      fields: [title, date, author, top, topnum, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -76,6 +78,7 @@ content:
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
+      - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
       - name: body
         label: 正文
         type: rich-text
@@ -90,7 +93,7 @@ content:
     filename: '{primary}.md'
     exclude: [_index.md]
     view:
-      fields: [title, date, author, top, tags]
+      fields: [title, date, author, top, topnum, tags]
       default: { sort: date, order: desc }
     fields:
       - { name: title, label: 标题, type: string, required: true }
@@ -101,6 +104,7 @@ content:
       - { name: aliases, label: 旧链接（重定向）, type: string, list: true }
       - { name: author, label: 作者, type: string, default: 易 }
       - { name: top, label: 本册置顶, type: boolean, default: false }
+      - { name: topnum, label: 置顶排序, type: number, description: 数字越小越靠前；仅在「本册置顶」开启时生效，0 或未填视为未指定 }
       - name: body
         label: 正文
         type: rich-text

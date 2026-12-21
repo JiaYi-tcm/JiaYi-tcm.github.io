@@ -26,8 +26,8 @@ module.exports = {
       frontMatter: {
         enable: true,
         // include 是白名单：Hugo 模板需要的字段必须全部列出，否则会被 Elog 过滤掉。
-        // author / top 由语雀文档开头的 YAML 块提供（author 也可回退到语雀用户名）。
-        include: ['title', 'date', 'description', 'tags', 'draft', 'urlname', 'author', 'top'],
+        // author / top / topnum 由语雀文档开头的 YAML 块提供（author 也可回退到语雀用户名）。
+        include: ['title', 'date', 'description', 'tags', 'draft', 'urlname', 'author', 'top', 'topnum'],
       },
     },
   },
