@@ -1,5 +1,5 @@
 # =============================================================================
-# 甲乙 · 中医文化博客 —— Hugo 站点配置
+# 甲乙 · 中国医学博客 —— Hugo 站点配置
 # 文档：https://gohugo.io/configuration/
 # =============================================================================
 
@@ -23,9 +23,9 @@ publishDir = 'docs'
   ordered = false
 
 [params]
-  tagline = '中医中文博客'
-  latin = 'JIAYI · TRADITIONAL CHINESE MEDICINE'
-  description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。从理、法、方、药四门入手，读经典、辨病机、识方药，把中医的辨证思路一步步理清楚。'
+  tagline = '中国医学博客'
+  latin = 'JIAYI · CHINESE MEDICINE'
+  description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。立足中国医学主体立场，从理、法、方、药四门入手，读经典、辨病机、识方药，把辨证思路一步步理清楚。'
   dateFormat = '2006 年 1 月 2 日'
   # 作者兜底值；文章 front matter 里写 author: 易 时以文章为准。
   author = '易'

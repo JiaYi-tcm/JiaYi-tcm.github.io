@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0369a1">
+    <meta name="description" content="家庭医生助手 - 基于循证医学的全科健康管理工具">
+    <title>家庭医生助手 · 循证医学与全科健康管理</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: {
+                clinical: { 50:'#f0f9ff',100:'#e0f2fe',200:'#bae6fd',300:'#7dd3fc',400:'#38bdf8',500:'#0ea5e9',600:'#0284c7',700:'#0369a1',800:'#075985',900:'#0c4a6e' },
+                tealmed: { 50:'#f0fdf4',100:'#dcfce7',200:'#bbf7d0',300:'#86efac',400:'#4ade80',500:'#10b981',600:'#059669',700:'#047857',800:'#065f46' },
+                medicred: { 50:'#fef2f2',100:'#fee2e2',200:'#fecaca',300:'#fca5a5',400:'#f87171',500:'#ef4444',600:'#dc2626',700:'#b91c1c' },
+                ambermed: { 50:'#fffbeb',100:'#fef3c7',200:'#fde68a',400:'#fbbf24',500:'#f59e0b',600:'#d97706',700:'#b45309' }
+            }}}
+        }
+    </script>
+    <style>
+        *{ -webkit-tap-highlight-color: transparent; }
+        body{ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; background-color:#f1f5f9; color:#1e293b; overscroll-behavior:none; }
+        .hide-scrollbar::-webkit-scrollbar{ display:none; }
+        .hide-scrollbar{ -ms-overflow-style:none; scrollbar-width:none; }
+        .animate-slide-up{ animation:slideUp .25s ease-out; }
+        .animate-fade-in{ animation:fadeIn .2s ease-out; }
+        @keyframes slideUp{ from{transform:translateY(100%);opacity:0;} to{transform:translateY(0);opacity:1;} }
+        @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+        .line-clamp-2{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen pb-24 select-none">
+
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-2.5 shadow-sm">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-clinical-600 to-tealmed-600 flex items-center justify-center text-white shadow-md shadow-clinical-500/20">
+                    <i class="fa-solid fa-user-doctor text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-slate-800 text-base leading-tight">家庭医生助手</h1>
+                    <p class="text-[10px] text-clinical-600 font-medium">默沙东诊疗手册 / 强生 / 辉瑞 循证医学标准</p>
+                </div>
+            </div>
+            <button onclick="toggleModal('scienceModal')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-full flex items-center space-x-1 transition active:scale-95">
+                <i class="fa-solid fa-shield-halved text-clinical-600 text-[10px]"></i><span>循证准则</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="bg-gradient-to-r from-clinical-800 to-slate-800 text-white text-xs px-4 py-1.5 shadow-inner">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-square-check text-tealmed-500 shrink-0"></i>
+                <p class="text-[11px] text-slate-200 leading-tight">全科常见病指南 · 严格消除无据偏方与陈旧误区</p>
+            </div>
+            <span class="text-[10px] bg-white/10 px-1.5 py-0.5 rounded text-tealmed-100 shrink-0">权威临床支持</span>
+        </div>
+    </div>
+
+    <main class="max-w-md mx-auto px-4 pt-3 pb-6">
+
+        <!-- PAGE 1: DISEASE LIBRARY -->
+        <section id="view-knowledge" class="view-panel space-y-3">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                <input type="text" id="searchInput" oninput="filterKnowledge()" placeholder="搜索疾病、症状或药物 (如: 鼻炎、糖尿病、痛风)"
+                    class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl shadow-sm focus:outline-none focus:border-clinical-500 focus:ring-1 focus:ring-clinical-500 transition">
+            </div>
+            <div class="flex space-x-2 overflow-x-auto hide-scrollbar pb-1 text-xs">
+                <button onclick="filterCategory('all', this)" class="cat-btn bg-clinical-600 text-white px-3 py-1.5 rounded-lg whitespace-nowrap font-medium shadow-sm transition active:scale-95">全部疾病</button>
+                <button onclick="filterCategory('resp', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">呼吸系统</button>
+                <button onclick="filterCategory('digest', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">消化系统</button>
+                <button onclick="filterCategory('cardio', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">心血管慢病</button>
+                <button onclick="filterCategory('endo', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">内分泌/代谢</button>
+                <button onclick="filterCategory('skin', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">皮肤科</button>
+                <button onclick="filterCategory('neuro', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">神经/心理</button>
+                <button onclick="filterCategory('peds', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">儿科常见</button>
+                <button onclick="filterCategory('reproductive', this)" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-lg whitespace-nowrap transition active:scale-95">妇科/男科</button>
+            </div>
+            <div class="bg-gradient-to-br from-clinical-600 to-tealmed-600 text-white rounded-2xl p-4 shadow-lg shadow-clinical-500/15 relative overflow-hidden flex items-center justify-between">
+                <div class="relative z-10 pr-2">
+                    <h3 class="text-sm font-bold">突发身体不适？在线症状预估</h3>
+                    <p class="text-[11px] text-clinical-100 mt-0.5">快速筛查红旗危重信号，获取就医分诊建议</p>
+                </div>
+                <button onclick="switchTab('triage')" class="bg-white text-clinical-700 text-xs font-bold px-3 py-2 rounded-xl shrink-0 shadow-sm hover:bg-slate-50 transition active:scale-95">去评估 <i class="fa-solid fa-arrow-right ml-1"></i></button>
+            </div>
+            <div id="diseaseList" class="space-y-3"></div>
+        </section>
+
+        <!-- PAGE 2: TRIAGE -->
+        <section id="view-triage" class="view-panel hidden space-y-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+                <div class="flex items-center space-x-2 border-b border-slate-100 pb-3">
+                    <div class="w-8 h-8 rounded-lg bg-clinical-50 text-clinical-600 flex items-center justify-center font-bold"><i class="fa-solid fa-stethoscope"></i></div>
+                    <div>
+                        <h2 class="font-bold text-sm text-slate-800">智能红旗症状排查与分诊</h2>
+                        <p class="text-[11px] text-slate-500">基于临床路径筛查是否需要紧急救治</p>
+                    </div>
+                </div>
+                <div id="triageWizard" class="space-y-4">
+                    <div id="triageStep1" class="space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">步骤 1/3 · 请选择当前最突出的主要症状：</label>
+                        <div id="triageCategoryList" class="grid grid-cols-2 gap-2 text-xs"></div>
+                    </div>
+                    <div id="triageStep2" class="hidden space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">步骤 2/3 · 症状持续多久了？</label>
+                        <div class="grid grid-cols-3 gap-2 text-xs">
+                            <button onclick="selectDuration('acute',this)" class="dur-opt border border-slate-200 p-2.5 rounded-xl text-center hover:border-clinical-500 transition active:scale-95"><span class="font-medium text-slate-800 block">突发</span><span class="text-[10px] text-slate-400">数小时内</span></button>
+                            <button onclick="selectDuration('subacute',this)" class="dur-opt border border-slate-200 p-2.5 rounded-xl text-center hover:border-clinical-500 transition active:scale-95"><span class="font-medium text-slate-800 block">近期</span><span class="text-[10px] text-slate-400">1-3天</span></button>
+                            <button onclick="selectDuration('chronic',this)" class="dur-opt border border-slate-200 p-2.5 rounded-xl text-center hover:border-clinical-500 transition active:scale-95"><span class="font-medium text-slate-800 block">持续</span><span class="text-[10px] text-slate-400">>3天</span></button>
+                        </div>
+                        <div class="text-[10px] text-slate-400 text-center">若症状时轻时重反复发作超过1个月，也请选择"持续"</div>
+                    </div>
+                    <div id="triageStep3" class="hidden space-y-3">
+                        <label class="block text-xs font-semibold text-slate-600">步骤 3/3 · 是否伴随以下"红旗危重信号"？（可多选，无则直接提交）</label>
+                        <div id="triageFlagList" class="space-y-2 text-xs"></div>
+                        <div class="flex space-x-2 pt-2">
+                            <button onclick="resetTriage()" class="flex-1 bg-slate-100 text-slate-600 text-xs py-2.5 rounded-xl font-medium transition active:scale-95">重新开始</button>
+                            <button onclick="evaluateTriage()" class="flex-[2] bg-clinical-600 text-white text-xs font-bold py-2.5 rounded-xl shadow-sm hover:bg-clinical-700 transition active:scale-95">提交分诊评估 <i class="fa-solid fa-arrow-right ml-1"></i></button>
+                        </div>
+                    </div>
+                    <div id="triageResult" class="hidden space-y-3">
+                        <div id="resultBanner" class="p-3.5 rounded-xl border text-xs space-y-1"></div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1.5">
+                            <h4 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-clipboard-list text-clinical-500 mr-1.5"></i>就诊导诊摘要</h4>
+                            <p class="text-slate-400 text-[10px]">可截图出示给接诊医生参考</p>
+                            <p id="triageSummary" class="text-slate-600 text-[11px] leading-relaxed bg-white p-2.5 rounded border border-slate-100"></p>
+                        </div>
+                        <button onclick="resetTriage()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs py-2.5 rounded-xl transition font-medium active:scale-95">重新评估</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: MYTHS -->
+        <section id="view-myths" class="view-panel hidden space-y-4">
+            <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl text-amber-900 text-xs space-y-1">
+                <div class="font-bold text-sm flex items-center text-amber-800"><i class="fa-solid fa-lightbulb text-amber-600 mr-2"></i> 辟谣宣言：坚持科学严谨态度</div>
+                <p class="leading-relaxed opacity-90">传统观念与民间偏方大多未经过严谨的双盲随机对照临床试验(RCT)验证。本专区整理 <strong>27 条</strong> 家庭高频误区，特别收录了长辈最易轻信的<strong>养生排毒与补脑伪科学</strong>，按主题分四组呈现。知识来源参考默沙东诊疗手册、WHO、UpToDate及辉瑞/强生临床指南。</p>
+            </div>
+            <div id="mythsList" class="space-y-3"></div>
+        </section>
+
+        <!-- PAGE 4: HEALTH PROFILE -->
+        <section id="view-profile" class="view-panel hidden space-y-4">
+            <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center space-x-1.5"><i class="fa-solid fa-users text-clinical-600 text-sm"></i><span class="text-xs font-bold text-slate-700">档案成员：</span></div>
+                <div class="flex space-x-1" id="memberButtons">
+                    <button onclick="switchMember('Self', this)" class="member-btn text-xs px-2.5 py-1 rounded-lg bg-clinical-600 text-white font-medium transition active:scale-95">本人</button>
+                    <button onclick="switchMember('Senior', this)" class="member-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 transition active:scale-95">长辈</button>
+                    <button onclick="switchMember('Child', this)" class="member-btn text-xs px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 transition active:scale-95">孩子</button>
+                </div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold text-slate-800 flex items-center"><i class="fa-solid fa-chart-line text-clinical-500 mr-1.5"></i><span id="currentMemberName">本人</span> 的体征动态趋势</h3>
+                    <button onclick="toggleModal('addVitalModal')" class="text-xs bg-clinical-50 text-clinical-600 px-2.5 py-1 rounded-lg font-medium hover:bg-clinical-100 transition active:scale-95"><i class="fa-solid fa-plus text-[10px] mr-0.5"></i>记录</button>
+                </div>
+                <div class="h-48 w-full relative"><canvas id="vitalsChart"></canvas></div>
+                <div id="vitalsStats" class="grid grid-cols-3 gap-2 pt-1"></div>
+            </div>
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h3 class="text-xs font-bold text-slate-800 flex items-center"><i class="fa-solid fa-pills text-tealmed-600 mr-1.5"></i> 循证用药记录与剂量提示</h3>
+                <div id="medList" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: FIRST AID & MEDICATION -->
+        <section id="view-aid" class="view-panel hidden space-y-4">
+            <div class="flex space-x-2 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+                <button onclick="switchAidTab('firstaid', this)" class="aid-tab flex-1 text-xs font-bold py-2 rounded-lg bg-clinical-600 text-white transition active:scale-95"><i class="fa-solid fa-kit-medical mr-1"></i>急救指南</button>
+                <button onclick="switchAidTab('medguide', this)" class="aid-tab flex-1 text-xs font-bold py-2 rounded-lg text-slate-500 transition active:scale-95"><i class="fa-solid fa-prescription-bottle-medical mr-1"></i>常用药指南</button>
+                <button onclick="switchAidTab('dosage', this)" class="aid-tab flex-1 text-xs font-bold py-2 rounded-lg text-slate-500 transition active:scale-95"><i class="fa-solid fa-calculator mr-1"></i>剂量计算</button>
+            </div>
+            <div id="aidTab-firstaid" class="space-y-3">
+                <div class="bg-rose-50 border border-rose-200 p-3 rounded-2xl text-rose-900 text-xs flex items-center space-x-2"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i><p class="font-medium">急救知识用于紧急时刻参考，遇到危重情况请立即拨打 <span class="font-bold text-rose-700">120</span></p></div>
+                <div id="firstAidList" class="space-y-3"></div>
+            </div>
+            <div id="aidTab-medguide" class="hidden space-y-3">
+                <div class="bg-clinical-50 border border-clinical-200 p-3 rounded-2xl text-clinical-800 text-xs flex items-center space-x-2"><i class="fa-solid fa-circle-info text-clinical-600"></i><p>以下药物按<strong>通用名</strong>分类整理，所有用药请遵医嘱并阅读药品说明书</p></div>
+                <div id="medGuideList" class="space-y-3"></div>
+            </div>
+            <div id="aidTab-dosage" class="hidden space-y-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-slate-100 pb-3">
+                        <div class="w-8 h-8 rounded-lg bg-tealmed-50 text-tealmed-600 flex items-center justify-center"><i class="fa-solid fa-calculator"></i></div>
+                        <div><h3 class="font-bold text-sm text-slate-800">儿童退热药剂量计算器</h3><p class="text-[11px] text-slate-500">基于体重计算对乙酰氨基酚/布洛芬剂量</p></div>
+                    </div>
+                    <div class="space-y-3">
+                        <div><label class="block text-xs text-slate-600 mb-1">儿童体重 (kg)</label><input type="number" id="childWeight" step="0.5" placeholder="如: 15" class="w-full p-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-clinical-500"></div>
+                        <div><label class="block text-xs text-slate-600 mb-1">选择药物</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button onclick="selectDrug('acet', this)" class="drug-opt border border-slate-200 p-2.5 rounded-xl text-center text-xs hover:border-clinical-500 transition active:scale-95"><span class="font-medium text-slate-800 block">对乙酰氨基酚</span><span class="text-[10px] text-slate-400">混悬液 32mg/ml</span></button>
+                                <button onclick="selectDrug('ibup', this)" class="drug-opt border border-slate-200 p-2.5 rounded-xl text-center text-xs hover:border-clinical-500 transition active:scale-95"><span class="font-medium text-slate-800 block">布洛芬</span><span class="text-[10px] text-slate-400">混悬液 20mg/ml</span></button>
+                            </div>
+                        </div>
+                        <button onclick="calcDosage()" class="w-full bg-clinical-600 text-white font-bold text-xs py-2.5 rounded-xl shadow-sm hover:bg-clinical-700 transition active:scale-95">计算推荐剂量</button>
+                        <div id="dosageResult" class="hidden bg-tealmed-50 border border-tealmed-200 p-3 rounded-xl space-y-2"></div>
+                    </div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl text-amber-800 text-[11px] leading-relaxed space-y-1">
+                    <p class="font-bold flex items-center"><i class="fa-solid fa-exclamation-circle mr-1"></i> 重要提示</p>
+                    <ul class="list-disc pl-4 space-y-0.5"><li>对乙酰氨基酚：每次 10-15mg/kg，每 4-6 小时一次，每日不超过 5 次</li><li>布洛芬：每次 5-10mg/kg，每 6-8 小时一次，每日不超过 4 次</li><li>两次用药需间隔足够时间，不可两种退热药交替混用</li><li>3 个月以下婴儿发热须立即就医，不建议自行用药</li></ul>
+                </div>
+            </div>
+        </section>
+        <!-- PAGE 6: ONLINE QUERY -->
+        <section id="view-online" class="view-panel hidden space-y-4">
+            <div class="bg-gradient-to-br from-clinical-700 to-slate-800 text-white rounded-2xl p-4 shadow-lg space-y-1">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-globe text-tealmed-400 text-lg"></i>
+                    <h2 class="font-bold text-sm">在线查询权威医学来源</h2>
+                </div>
+                <p class="text-[11px] text-clinical-100 leading-relaxed">本地知识库未涵盖的医学问题，可在此输入中文关键词，一键跳转至国际及国内权威医学知识库检索。默沙东、丁香医生、中华医学科普库、UpToDate 均为中文站；PubMed / NHS / Mayo 为英文站（建议用英文病名）。</p>
+            </div>
+
+            <!-- Search Input -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <label class="block text-xs font-semibold text-slate-700 flex items-center"><i class="fa-solid fa-magnifying-glass text-clinical-600 mr-1.5"></i>输入要查询的疾病 / 症状 / 药物名称</label>
+                <div class="flex space-x-2">
+                    <input type="text" id="onlineQueryInput" onkeydown="if(event.key==='Enter')searchOnline('msd')" placeholder="如：甲状腺炎、HPV疫苗、贫血调理"
+                        class="flex-1 px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-clinical-500 focus:ring-1 focus:ring-clinical-500 transition">
+                    <button onclick="searchOnline('msd')" class="bg-clinical-600 text-white text-xs font-bold px-4 rounded-xl shrink-0 shadow-sm hover:bg-clinical-700 transition active:scale-95">查询</button>
+                </div>
+                <p class="text-[10px] text-slate-400">回车默认在默沙东诊疗手册中搜索，也可点击下方任一来源</p>
+
+                <!-- Suggested Topics -->
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-bold text-slate-500">热门查询：</p>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="setOnlineQuery('甲状腺炎')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">甲状腺炎</button>
+                        <button onclick="setOnlineQuery('HPV疫苗')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">HPV疫苗</button>
+                        <button onclick="setOnlineQuery('贫血')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">贫血</button>
+                        <button onclick="setOnlineQuery('肾结石')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">肾结石</button>
+                        <button onclick="setOnlineQuery('幽门螺杆菌')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">幽门螺杆菌</button>
+                        <button onclick="setOnlineQuery('体检报告解读')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">体检报告解读</button>
+                        <button onclick="setOnlineQuery('抑郁')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">抑郁</button>
+                        <button onclick="setOnlineQuery('减肥')" class="text-[10px] bg-clinical-50 text-clinical-700 border border-clinical-100 px-2 py-1 rounded-lg hover:bg-clinical-100 transition active:scale-95">减肥</button>
+                    </div>
+                </div>
+
+                <!-- Recent Searches -->
+                <div id="onlineRecentWrap" class="hidden space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-bold text-slate-500">最近查询：</p>
+                        <button onclick="clearRecent()" class="text-[10px] text-slate-400 hover:text-slate-600 transition">清空</button>
+                    </div>
+                    <div id="onlineRecent" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Source Grid -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h4 class="font-bold text-xs text-slate-800 flex items-center"><i class="fa-solid fa-bookmark text-clinical-600 mr-1.5"></i>选择来源查询（8 个权威医学来源）</h4>
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                    <button onclick="searchOnline('msd')" class="border border-clinical-200 bg-clinical-50/50 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-book-medical text-clinical-600"></i><span class="font-bold text-slate-800">默沙东诊疗手册</span></div><span class="text-[9px] bg-tealmed-100 text-tealmed-800 px-1.5 py-0.5 rounded font-bold shrink-0">中文站</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">本应用主要参考来源，覆盖全科疾病，支持中文直接检索</p>
+                    </button>
+                    <button onclick="searchOnline('dxy')" class="border border-clinical-200 bg-clinical-50/50 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-comment-medical text-clinical-600"></i><span class="font-bold text-slate-800">丁香医生</span></div><span class="text-[9px] bg-tealmed-100 text-tealmed-800 px-1.5 py-0.5 rounded font-bold shrink-0">中文站</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">丁香园旗下，三甲医生审核的疾病科普与问诊内容</p>
+                    </button>
+                    <button onclick="searchOnline('cma')" class="border border-clinical-200 bg-clinical-50/50 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-graduation-cap text-clinical-600"></i><span class="font-bold text-slate-800">中华医学科普库</span></div><span class="text-[9px] bg-tealmed-100 text-tealmed-800 px-1.5 py-0.5 rounded font-bold shrink-0">中文站</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">中华医学会主办，知名专家撰写的权威健康科普库</p>
+                    </button>
+                    <button onclick="searchOnline('uptodate')" class="border border-clinical-200 bg-clinical-50/50 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-database text-clinical-600"></i><span class="font-bold text-slate-800">UpToDate</span></div><span class="text-[9px] bg-tealmed-100 text-tealmed-800 px-1.5 py-0.5 rounded font-bold shrink-0">中文站</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">循证医学临床决策支持，专科深度内容，中文检索</p>
+                    </button>
+                    <button onclick="searchOnline('who')" class="border border-slate-200 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-earth-americas text-clinical-600"></i><span class="font-bold text-slate-800">WHO 世卫组织</span></div><span class="text-[9px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-bold shrink-0">中/英文</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">全球公共卫生标准、疫苗接种与流行病指南</p>
+                    </button>
+                    <button onclick="searchOnline('pubmed')" class="border border-slate-200 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-flask text-clinical-600"></i><span class="font-bold text-slate-800">PubMed</span></div><span class="text-[9px] bg-ambermed-100 text-ambermed-700 px-1.5 py-0.5 rounded font-bold shrink-0">英文检索</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">全球最大医学文献库，查最新研究证据</p>
+                    </button>
+                    <button onclick="searchOnline('nhs')" class="border border-slate-200 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-hospital text-clinical-600"></i><span class="font-bold text-slate-800">NHS 英国国医</span></div><span class="text-[9px] bg-ambermed-100 text-ambermed-700 px-1.5 py-0.5 rounded font-bold shrink-0">英文检索</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">通俗版健康百科，适合患者阅读</p>
+                    </button>
+                    <button onclick="searchOnline('mayo')" class="border border-slate-200 rounded-xl p-3 text-left hover:border-clinical-500 hover:shadow-sm transition active:scale-95 space-y-0.5">
+                        <div class="flex items-center justify-between"><div class="flex items-center space-x-1.5"><i class="fa-solid fa-user-doctor text-clinical-600"></i><span class="font-bold text-slate-800">梅奥诊所 Mayo</span></div><span class="text-[9px] bg-ambermed-100 text-ambermed-700 px-1.5 py-0.5 rounded font-bold shrink-0">英文检索</span></div>
+                        <p class="text-[9px] text-slate-500 leading-tight">梅奥诊所患者教育内容，疾病科普权威</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tips -->
+            <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl text-amber-900 text-[11px] leading-relaxed space-y-1.5">
+                <p class="font-bold flex items-center text-xs"><i class="fa-solid fa-lightbulb text-amber-600 mr-1.5"></i>查询技巧</p>
+                <ul class="list-disc pl-4 space-y-0.5">
+                    <li>用<strong>疾病通用名</strong>搜索（如"2型糖尿病"而非"消渴症"）</li>
+                    <li>不确定病名时，用<strong>核心症状</strong>搜索（如"咳血"、"黄疸"）</li>
+                    <li>查药用<strong>通用名</strong>（如"对乙酰氨基酚"而非商品名）</li>
+                    <li>涉及化验单指标或英文术语时，PubMed 检索更准确</li>
+                    <li>英文站（PubMed / NHS / Mayo）建议换用英文病名检索，如 anemia、type 2 diabetes</li>
+                </ul>
+                <p class="text-amber-700 pt-1">在线查询结果为外部网页内容，仅供参考，不替代医生面诊。急症请直接拨打 120。</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-2 z-30 shadow-lg">
+        <div class="max-w-md mx-auto grid grid-cols-6 text-center">
+            <button onclick="switchTab('knowledge')" id="nav-knowledge" class="nav-tab flex flex-col items-center space-y-0.5 text-clinical-600 transition active:scale-95"><i class="fa-solid fa-book-medical text-lg"></i><span class="text-[10px] font-medium">疾病百科</span></button>
+            <button onclick="switchTab('triage')" id="nav-triage" class="nav-tab flex flex-col items-center space-y-0.5 text-slate-400 transition active:scale-95"><i class="fa-solid fa-stethoscope text-lg"></i><span class="text-[10px] font-medium">症状评估</span></button>
+            <button onclick="switchTab('myths')" id="nav-myths" class="nav-tab flex flex-col items-center space-y-0.5 text-slate-400 transition active:scale-95"><i class="fa-solid fa-shield-virus text-lg"></i><span class="text-[10px] font-medium">科学辟谣</span></button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="nav-tab flex flex-col items-center space-y-0.5 text-slate-400 transition active:scale-95"><i class="fa-solid fa-notes-medical text-lg"></i><span class="text-[10px] font-medium">健康档案</span></button>
+            <button onclick="switchTab('aid')" id="nav-aid" class="nav-tab flex flex-col items-center space-y-0.5 text-slate-400 transition active:scale-95"><i class="fa-solid fa-kit-medical text-lg"></i><span class="text-[10px] font-medium">急救用药</span></button>
+            <button onclick="switchTab('online')" id="nav-online" class="nav-tab flex flex-col items-center space-y-0.5 text-slate-400 transition active:scale-95"><i class="fa-solid fa-globe text-lg"></i><span class="text-[10px] font-medium">在线查询</span></button>
+        </div>
+    </nav>
+
+    <!-- DISEASE DETAIL MODAL -->
+    <div id="detailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md max-h-[88vh] rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl animate-slide-up">
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+                <div class="pr-2"><h3 id="modalTitle" class="font-bold text-sm text-slate-800">疾病诊疗须知</h3><p id="modalCategoryTag" class="text-[10px] text-clinical-600 font-medium mt-0.5"></p></div>
+                <button onclick="closeModal('detailModal')" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 active:scale-90 transition"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <div id="modalBody" class="p-4 overflow-y-auto space-y-4 text-xs leading-relaxed"></div>
+        </div>
+    </div>
+
+    <!-- FIRST AID DETAIL MODAL -->
+    <div id="aidDetailModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md max-h-[88vh] rounded-t-2xl sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl animate-slide-up">
+            <div class="p-4 bg-rose-50 border-b border-rose-100 flex items-center justify-between shrink-0">
+                <div class="pr-2 flex items-center space-x-2"><div class="w-8 h-8 rounded-lg bg-medicred-500 text-white flex items-center justify-center"><i class="fa-solid fa-kit-medical"></i></div><h3 id="aidModalTitle" class="font-bold text-sm text-slate-800">急救指南</h3></div>
+                <button onclick="closeModal('aidDetailModal')" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 active:scale-90 transition"><i class="fa-solid fa-xmark text-sm"></i></button>
+            </div>
+            <div id="aidModalBody" class="p-4 overflow-y-auto space-y-4 text-xs leading-relaxed"></div>
+        </div>
+    </div>
+
+    <!-- SCIENCE MODAL -->
+    <div id="scienceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl overflow-hidden shadow-2xl p-5 space-y-3 text-xs animate-fade-in">
+            <div class="flex items-center space-x-2 text-clinical-600 font-bold border-b border-slate-100 pb-2 text-sm"><i class="fa-solid fa-microscope text-lg"></i><span>循证医学与科学严谨度声明</span></div>
+            <p class="text-slate-600 leading-relaxed">本助手严格秉持<strong>循证医学（Evidence-Based Medicine, EBM）</strong>核心准则。知识库与诊疗建议均参考以下国际权威机构公开指南：</p>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-600"><li><strong class="text-slate-800">默沙东诊疗手册 (MSD Manuals)</strong> 专业版与大众版</li><li><strong class="text-slate-800">世界卫生组织 (WHO)</strong> 疾病预防与管理标准</li><li><strong class="text-slate-800">UpToDate 临床顾问</strong> 循证医学知识库</li><li><strong class="text-slate-800">辉瑞 / 强生</strong> 等制药机构公开的临床患者教育资源</li></ul>
+            <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-100 text-rose-900 text-[11px] leading-relaxed"><strong>排除声明：</strong>坚决剔除未经大规模双盲随机对照临床试验（RCT）验证的偏方、验方以及无科学依据的传统习惯误区。严格消除中医理论中缺乏循证支持的内容。</div>
+            <button onclick="closeModal('scienceModal')" class="w-full bg-clinical-600 text-white font-bold py-2.5 rounded-xl text-center hover:bg-clinical-700 transition active:scale-95">已知晓并坚持科学态度</button>
+        </div>
+    </div>
+
+    <!-- VITAL ENTRY MODAL -->
+    <div id="addVitalModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-4 text-xs animate-fade-in">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center"><i class="fa-solid fa-heart-pulse text-clinical-600 mr-1.5"></i>新增健康指标记录</h3>
+            <div class="space-y-3">
+                <div><label class="block text-slate-600 mb-1">指标类型</label><select id="vitalType" onchange="updateVitalPlaceholder()" class="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:border-clinical-500 text-sm"><option value="bp">收缩压 (mmHg)</option><option value="temp">体温 ()</option><option value="glucose">空腹血糖 (mmol/L)</option></select></div>
+                <div><label class="block text-slate-600 mb-1">测算数值</label><input type="number" id="vitalVal" step="0.1" placeholder="例如: 120" class="w-full p-2.5 border border-slate-200 rounded-lg focus:outline-none focus:border-clinical-500 text-sm"></div>
+            </div>
+            <div class="flex space-x-2 pt-2"><button onclick="closeModal('addVitalModal')" class="flex-1 bg-slate-100 text-slate-600 py-2.5 rounded-xl font-medium transition active:scale-95">取消</button><button onclick="saveVitalRecord()" class="flex-[2] bg-clinical-600 text-white font-bold py-2.5 rounded-xl transition active:scale-95">保存记录</button></div>
+        </div>
+    </div>
+
+<script>
+// === 1. DISEASE DATABASE (24 diseases) ===
+const diseaseDatabase = [
+    { id:'urti', category:'resp', categoryName:'呼吸系统', title:'急性上呼吸道感染 (普通感冒)', seeDept:'呼吸内科 / 全科门诊（高热不退或呼吸困难时挂急诊）',
+      desc:'多由病毒（如鼻病毒、冠状病毒）引起的自限性上呼吸道炎症，无特效抗病毒药。病程一般5-7天自限。', source:'MSD诊疗手册 / WHO上呼吸道感染指南',
+      etiology:['病原体：鼻病毒最常见（占30-50%），其次为冠状病毒、呼吸道合胞病毒、腺病毒、副流感病毒等','传播途径：飞沫传播 + 接触传播（污染的手再触摸口、鼻、眼黏膜）','诱因：受凉疲劳导致局部免疫防御下降、空气干燥损伤鼻黏膜纤毛、秋冬人群密集密闭环境暴露'],
+      highRisk:['老年人及慢性基础疾病患者（慢阻肺、哮喘、糖尿病、心衰）','6月龄以下婴幼儿、孕妇','长期免疫抑制人群（化疗、长期用激素、HIV感染者）'],
+      symptoms:['鼻塞、流涕（初为清水样，2-3天后可变稠）','咽痛、咳嗽（可延续1-2周）','低热或不发热（成人感冒少见高热，婴幼儿可高热）','全身轻微酸痛、乏力、轻度头痛','部分伴声音嘶哑、眼结膜充血'],
+      redFlags:['发热超过38.5且持续大于3天无缓解趋势','出现呼吸急促、喘息、胸痛或静息呼吸困难','剧烈咽痛伴吞咽困难、流涎、说话含糊（排查会厌炎，可窒息）','耳部剧痛或耳道流脓（继发急性中耳炎）','婴幼儿发热伴精神萎靡、拒奶'],
+      course:'典型自然病程7-10天：前3天鼻塞流涕最重，第5-7天逐步好转，咳嗽可拖至2-3周但趋势性减轻。若超过10天无改善、或好转后再次加重（双相病程），提示继发细菌性鼻窦炎可能，需就医。',
+      careAndTreatments:['充分休息，每天饮水1500-2000ml（温水为宜），稀释呼吸道分泌物','生理盐水喷鼻或鼻腔冲洗缓解鼻塞，安全无副作用','体温>38.5或头痛咽痛明显时，按需使用对乙酰氨基酚或布洛芬（按说明书的剂量与间隔）','保持室内通风（每日2次，每次30分钟），湿度40-60%为宜','专人餐具毛巾，咳嗽喷嚏用肘部遮挡，勤洗手防家庭内传播'],
+      prevention:['勤洗手，避免用未清洁的手触摸口鼻眼','流行季节少去人群密集密闭场所，必要时戴口罩','室内定时通风，干燥季节使用加湿器并每日换水','戒烟并远离二手烟（烟雾破坏呼吸道纤毛防御）','高危人群可按医嘱接种流感疫苗'],
+      myths:['误区：感冒就要吃抗生素（如阿莫西林/头孢）。事实：90%以上感冒由病毒引起，抗生素对病毒完全无效，且滥用会导致肠道菌群失调和耐药性。','误区：吃大剂量维C能快速治愈感冒。事实：临床证据表明发病后补充维C并不能缩短感冒病程。'], medications:'解热镇痛药（通用名：对乙酰氨基酚、布洛芬）；减充血剂（通用名：伪麻黄碱，高血压患者慎用）。' },
+    { id:'allergic_rhinitis', category:'resp', categoryName:'呼吸系统', title:'过敏性鼻炎 (变应性鼻炎)', seeDept:'耳鼻喉科 / 变态反应科（合并哮喘者联合呼吸科）',
+      desc:'特应性个体接触变应原（如花粉、尘螨）后由IgE介导的鼻黏膜非感染性慢性炎症。', source:'UpToDate 变应性鼻炎管理指南',
+      etiology:['变应原：尘螨（最主要常年性变应原）、花粉（季节性）、动物皮屑、霉菌孢子','发病机制： Th2型免疫应答过度，IgE介导肥大细胞释放组胺等炎症介质','遗传背景：特应性体质（常合并哮喘、湿疹），一级亲属有过敏史者风险显著升高'],
+      highRisk:['有过敏性疾病家族史者','儿童青少年期高发（首次发作多在20岁前）','合并哮喘、湿疹、食物过敏者','长期处于潮湿多尘、饲养宠物环境者'],
+      symptoms:['阵发性喷嚏（连续多个，晨起明显）','清水样鼻涕多','鼻痒、眼痒、咽痒','鼻塞（可呈交替性，夜间加重），可伴嗅觉减退','儿童可表现为"变应性敬礼"（用手掌上推鼻尖缓解痒感）、黑眼圈'],
+      redFlags:['伴反复喘息、胸闷或夜间憋醒（排查合并支气管哮喘）','单侧持续性脓涕伴面部剧痛（排查急性细菌性鼻窦炎）','流鼻血不止、面部麻木或视力改变（排除鼻腔肿物）'],
+      course:'病程常与变应原暴露同步，季节性花粉症每年固定季节发作，尘螨过敏可常年反复。规范治疗可良好控制但难以"断根"，部分儿童随年龄增长症状自然减轻。',
+      careAndTreatments:['变应原回避第一优先：使用防螨床品/每周60℃以上热水洗床单、花粉季关窗并外出戴口罩、不养地毯、控制宠物进入卧室','每日生理盐水鼻腔冲洗（安全有效的基础措施）','一线治疗：鼻用糖皮质激素（如糠酸莫米松），规律使用2-4周起效','症状重者联用二代口服抗组胺药或鼻喷抗组胺药','单纯抗组胺药效果不佳的中重度患者，可就诊评估特异性免疫治疗（脱敏治疗）'],
+      prevention:['回避已明确的变应原，尘螨过敏者保持室内干燥通风（湿度<50%）','花粉季关注花粉浓度预报，外出归来清洗颜面、更换衣物','避免吸烟环境及刺激性气味（香水、油烟）','有家族史且症状持续者建议早期就诊，规范控制可降低继发哮喘风险'],
+      myths:['误区：鼻喷激素有毒会依赖，绝对不能用。事实：鼻喷糖皮质激素局部作用极强且全身吸收极少，按医嘱规范使用非常安全。','误区：长期滥用血管收缩剂鼻喷药（如萘甲唑啉）。事实：连续使用超过7天极易引发药物性鼻炎，导致鼻塞加重。'], medications:'鼻喷糖皮质激素（通用名：糠酸莫米松鼻喷剂、丙酸氟替卡松鼻喷剂、布地奈德鼻喷剂）；二代抗组胺药（通用名：氯雷他定、西替利嗪）；鼻喷抗组胺药（通用名：氮䓬斯汀）。' },
+    { id:'acute_bronchitis', category:'resp', categoryName:'呼吸系统', title:'急性支气管炎', seeDept:'呼吸内科 / 全科门诊',
+      desc:'支气管黏膜的急性炎症，多继发于病毒性上呼吸道感染，以咳嗽为主要表现，可持续2-3周。', source:'MSD诊疗手册 / UpToDate',
+      etiology:['病原体：90%以上由病毒引起（流感/副流感病毒、呼吸道合胞病毒、鼻病毒等）','诱因：感冒后向下蔓延、受凉、烟雾/粉尘刺激、空气污染','少数由肺炎支原体、百日咳杆菌等非典型病原体引起（表现为顽固性干咳）'],
+      highRisk:['吸烟者及二手烟暴露者','慢阻肺、哮喘等慢性气道疾病患者','老年人、儿童','职业粉尘/化学品暴露人群'],
+      symptoms:['先有感冒症状（鼻塞流涕咽痛），1-2天后出现咳嗽','咳痰（可为白色黏液脓性，病毒性也可脓痰）','胸骨后灼热感或痒感，阵发性剧烈咳嗽','部分伴低热、声音嘶哑'],
+      redFlags:['体温持续高于38.5超过5天','呼吸急促或费力、口唇紫绀、血氧下降','咳血或大量脓痰、胸痛随呼吸加重（排查肺炎、肺栓塞）','咳嗽超过4周不愈（慢性咳嗽，需排查咳嗽变异性哮喘、支原体、百日咳）'],
+      course:'病毒感染性一般7-10天好转，但咳嗽可持续2-3周（气道高反应性修复期）。支原体感染咳嗽可持续4周以上。超过3周不愈需复诊。',
+      careAndTreatments:['充分休息和水分摄入以稀释痰液','吸入温热蒸汽（注意防烫）有助于缓解气道刺激；室温湿度保持50-60%','干咳严重影响睡眠时可短期使用镇咳药（右美沙芬，痰多者不用）','有痰者用祛痰药（氨溴索、乙酰半胱氨酸），勿强行强力镇咳','多数为病毒感染，不必使用抗生素；确诊支原体感染时使用大环内酯类（阿奇霉素）'],
+      prevention:['戒烟（尤其患病期间绝对不要再吸烟）、远离二手烟','感冒后注意休息，避免带病劳累','雾霾天减少外出，外出戴口罩','按医嘱接种流感疫苗，高危人群接种肺炎球菌疫苗'],
+      myths:['误区：支气管炎必须吃抗生素消炎。事实：大多数急性支气管炎由病毒引起，抗生素无效。仅当确认细菌感染或症状持续恶化时才考虑。','误区：咳脓痰就是细菌感染要用抗生素。事实：病毒感染时痰液也可因炎症细胞浸润而变黄绿，脓痰不是使用抗生素的可靠依据。'], medications:'镇咳药（通用名：右美沙芬，仅用于干咳严重影响睡眠）；祛痰药（通用名：氨溴索、乙酰半胱氨酸）；抗支原体药（通用名：阿奇霉素）。' },
+    { id:'asthma', category:'resp', categoryName:'呼吸系统', title:'支气管哮喘', seeDept:'呼吸内科（急性大发作挂急诊）',
+      desc:'以慢性气道炎症与可逆性气流受限为特征的异质性疾病，表现为反复发作的喘息、气促、胸闷和咳嗽。', source:'WHO哮喘管理指南 / MSD手册',
+      etiology:['遗传过敏体质（特应性）是核心内因','环境触发因素：尘螨、花粉、霉菌、动物皮屑、蟑螂','非免疫触发：冷空气、运动、烟雾（烟草/厨房油烟）、强烈气味、呼吸道感染','诱因还包括：情绪激动、部分药物（阿司匹林、β受体阻滞剂）、职业暴露'],
+      highRisk:['婴幼儿期湿疹、食物过敏史者（过敏进程）','父母有哮喘/过敏性鼻炎者','反复喘息儿童','肥胖人群、早产儿/低出生体重儿'],
+      symptoms:['反复发作喘息、呼气延长（可闻及喘鸣音）','发作性胸闷、呼吸困难','夜间或凌晨加重（迷走神经张力增高）','可仅表现为慢性咳嗽（咳嗽变异性哮喘）、痰少','发作有季节性/昼夜节律，可自行缓解或用药后缓解'],
+      redFlags:['急性大发作时只能说单词、不能成句，端坐呼吸、大汗淋漓（重度发作征象）','口唇紫绀、意识模糊、嗜睡或“沉默肺”（呼吸衰竭前兆，立即拨打120）','使用速效支气管扩张剂（沙丁胺醇）后不缓解或3小时内需重复使用','峰流速（PEF）<个人最佳值50%'],
+      course:'慢性病无法根治但可良好控制。规范治疗的成人大多可正常运动工作，自行停药者发作频率和肺功能下降风险显著增加，反复气道炎症可致气道重塑（不可逆改变）。',
+      careAndTreatments:['规范使用控制药物：吸入性糖皮质激素±长效支气管扩张剂（如布地奈德福莫特罗），是治疗的基石','随身携带急救药物：速效β2受体激动剂（沙丁胺醇吸入剂），教会家人协助方法','掌握正确吸入装置用法（药师可指导，错误率极高）','回避触发因素：戒烟除螨、花粉季防护、运动前充分热身或按医嘱预吸入急救药','每1-3个月复查肺功能/峰流速，与医生共同制定书面哮喘行动计划'],
+      prevention:['过敏原检测与针对性回避；宠物不进卧室、不用地毯','预防呼吸道感染（每年流感疫苗）、避免冷空气直吹','戒烟并远离二手烟是重中之重','发作有前驱症状时（连续喷嚏/眼痒/胸闷）提前用药并减少活动'],
+      myths:['误区：吸入激素有严重副作用，小孩用了长不高。事实：吸入激素为吸入剂量、局部作用为主，规范使用全身副作用微不足道；相较之下，哮喘不控制对发育和肺功能的损害更严重。','误区：哮喘不发作就可以停药。事实：气道慢性炎症持续存在，症状缓解只是表象，擅自停药极易导致急性大发作。','误区：哮喘不能运动。事实：在规范治疗和充分热身后，运动有益；运动诱发型哮喘可预吸入急救药预防，甚至可作为运动员取得奥运金牌。'], medications:'控制药物（通用名：布地奈德/福莫特罗吸入剂等ICS-LABA复合制剂）；急救药物（通用名：硫酸沙丁胺醇吸入剂）；白三烯受体拮抗剂（通用名：孟鲁司特钠）；生物制剂（需专科评估）。' },
+    { id:'gastroenteritis', category:'digest', categoryName:'消化系统', title:'急性胃肠炎', seeDept:'消化内科（脱水明显或便血时挂急诊）',
+      desc:'胃肠道黏膜的急性炎症，多由食入被诺如病毒、轮状病毒或细菌污染的食物/水引起。', source:'MSD诊疗手册 消化系统疾病',
+      etiology:['病毒性：诺如病毒（成人/集体爆发）、轮状病毒（婴幼儿重症多见）、腺病毒','细菌性：沙门菌、大肠杆菌、副溶血性弧菌（海鲜）、金黄色葡萄球菌毒素（剩饭剩菜）','诱因：进食生冷/未煮熟食物、冰箱冷藏不当、集体就餐（诺如极易家庭内传播）、腹部受凉'],
+      highRisk:['婴幼儿（脱水进展快）、老年人','孕妇','免疫抑制者、慢性肝病/肾病患者','集体住宿、食堂、托幼机构人群'],
+      symptoms:['恶心、呕吐（病毒性多以呕吐起病）','水样腹泻（每日数次至十余次，诺如多为水样无里急后重）','阵发性脐周腹痛（便后缓解为特征）','可伴低热、肌肉酸痛、乏力'],
+      redFlags:['严重脱水征象：口干唇裂、眼窝深陷、皮肤弹性差、尿少色深（成人>6-8小时无尿需立即就医）','大便带血、黏液脓血便或黑便（细菌性痢疾/出血性肠炎可能）','腹痛持续剧烈且固定于右下腹/全腹（排查阑尾炎、胃肠穿孔）','频繁呕吐无法进食进水、尿量显著减少','婴幼儿前囟凹陷、哭时无泪、嗜睡——立即就医'],
+      course:'病毒性胃肠炎多为自限性，1-3天达高峰，3-7天恢复（轮状病毒可拖至1周）。呕吐先缓解，腹泻后停止。注意：诺如症状消失后仍可通过粪便排毒2周以上。',
+      careAndTreatments:['核心措施是预防脱水：首选口服补液盐III，少量多次（每次呕吐后补50-100ml）','呕吐剧烈时禁食固体食物1-2小时但不停口服补液，之后给予清淡饮食（粥、面条、香蕉），不必长时间禁食','腹泻明显时可用肠道黏膜保护剂（蒙脱石散），益生菌（布拉氏酵母菌）可适度缩短病程','避免盲目止泻：洛哌丁胺等抑制肠蠕动药会阻碍病原体/毒素排出，感染性腹泻尤其儿童禁用','注意餐具分开消毒（诺如对酒精不敏感需含氯消毒剂）、勤洗手'],
+      prevention:['饭前便后规范洗手（肥皂+流动水20秒），餐具生熟分开','海鲜肉类彻底煮熟，剩菜剩饭充分加热后食用','冰箱定期清洁，冷藏室≤4℃、冷冻室≤-18℃','不吃生冷街头食品、不喝生水','婴幼儿按计划接种轮状病毒疫苗；诺如流行期避免带患儿去人群密集场所'],
+      myths:['误区：拉肚子要立刻吃蒜或喝高度酒杀菌。事实：大蒜素与酒精会强烈刺激损伤已发炎的胃肠黏膜，加重呕吐腹泻。','误区：腹泻时不能喝水，越喝拉得越厉害。事实：腹泻最大的危险是脱水与电解质紊乱，正确补液是第一治疗。','误区：腹泻赶快吃止泻药止住。事实：感染性腹泻的排出物是机体清除病原的方式，强行止泻可能延长病程。'], medications:'口服补液盐（通用名：口服补液盐散III）；肠道黏膜保护剂（通用名：蒙脱石散）；益生菌（通用名：布拉氏酵母菌、鼠李糖乳杆菌）。' },
+    { id:'gerd', category:'digest', categoryName:'消化系统', title:'胃食管反流病 (GERD)', seeDept:'消化内科（呕血/黑便挂急诊）',
+      desc:'胃内容物（酸为主）反流入食管，引起烧心等症状或并发症的疾病，核心是食管胃连接部抗反流屏障功能障碍。', source:'UpToDate / 辉瑞消化健康指南',
+      etiology:['抗反流屏障削弱：下食管括约肌（LES）松弛/压力降低（含腹压增高、饮酒吸烟、咖啡因、高脂巧克力促松驰）','食管裂孔疝（胃上部疝入胸腔，削弱屏障）','腹压增高因素：肥胖、妊娠、饱餐甚至紧身腰带','胃排空延缓：部分食物/药物、糖尿病胃轻瘫'],
+      highRisk:['肥胖人群（BMI>28风险显著上升）','中老年人（裂孔疝高发）、妊娠中晚期妇女','长期吸烟饮酒、爱喝浓茶咖啡者','服用阿司匹林、双膦酸盐等刺激性药物者'],
+      symptoms:['烧心：胸骨后烧灼感，多在餐后1小时出现、卧位/弯腰时加重','反酸：酸苦液体反流入口中','慢性咳嗽、咽喉异物感、晨起声音嘶哑（反流至咽喉——咽喉反流）','夜间反酸影响睡眠，平卧加重','胸痛需与心绞痛鉴别：烧心与进食/体位相关，心绞痛与活动相关'],
+      redFlags:['进行性吞咽困难（从固体到半流质都困难）——警惕食管狭窄/食管癌','不明原因体重下降>5%、贫血、黑便（消化道肿瘤信号）','呕血、黑便或呕吐咖啡色物','抗酸治疗2-4周完全无效（需胃镜排查）'],
+      course:'症状可反复发作，随体重和饮食习惯波动。规范治疗（药物+生活方式）多数效果良好。反复不治疗可导致反流性食管炎、Barrett食管（癌前病变，需胃镜随访）。',
+      careAndTreatments:['生活方式干预与药物同等重要：减重（核心）、戒烟酒','餐后2小时内不平躺，睡前3小时禁食，床头抬高15-20cm（用垫高床脚而非仅垫高枕头）','饮食：避免高脂、巧克力、咖啡、浓茶、碳酸饮料、薄荷、辛辣食物；少量多餐','药物治疗首选质子泵抑制剂（奥美拉唑等），早餐前30分钟整片吞服；标准疗程8周','停药后症状复发者需与医生讨论维持治疗或胃镜检查'],
+      prevention:['控制体重（最有效的预防手段）','避免过饱和睡前进食','少喝咖啡浓茶烈酒，戒烟','保持大便通畅（用力排便可诱发反流）','中老年人定期体检，有报警症状及时胃镜'],
+      myths:['误区：反酸烧心喝牛奶就能根治。事实：牛奶可暂时稀释胃酸，但脂肪和钙会刺激胃酸二次大量分泌，1小时后症状反而加重。','误区：吃苏打饼干/苏打水能治反流。事实：仅短时中和作用，长期饮用碳酸饮料会因产气加重腹胀反流。'], medications:'质子泵抑制剂（通用名：奥美拉唑、雷贝拉唑、艾司奥美拉唑）；H2受体拮抗剂（通用名：法莫替丁）；黏膜保护剂/抗酸剂（通用名：铝碳酸镁）。' },
+    { id:'ibs', category:'digest', categoryName:'消化系统', title:'肠易激综合征 (IBS)', seeDept:'消化内科（有报警症状时需评估是否肠镜）',
+      desc:'一种以腹痛/腹部不适伴排便习惯改变为特征的功能性肠病，无器质性病变，是消化内科最常见的疾病之一。', source:'UpToDate 肠易激综合征循证指南',
+      etiology:['确切病因未完全阐明，目前认为是脑-肠轴功能紊乱：肠道敏感性增高+肠道动力异常','诱因：肠道感染后（感染后IBS，约10%急性胃肠炎后可发生）','精神心理因素（焦虑、抑郁、睡眠障碍）是重要的加重因素','饮食因素：高脂饮食、FODMAPs类食物（洋葱、豆类、部分水果、小麦制品）'],
+      highRisk:['20-40岁青中年，女性略多','既往急性胃肠炎/旅行者腹泻病史者','焦虑、抑郁、睡眠质量差、长期高压人群','功能性消化不良、慢性疲劳综合征患者'],
+      symptoms:['腹痛或腹部不适，与排便相关（便前加重、便后缓解）','排便习惯改变：腹泻型（稀糊状）、便秘型、混合型交替','腹胀、排气增多、排便不尽感','症状呈发作性，间歇期可完全正常','可伴肠道外症状：疲劳、头痛、尿频'],
+      redFlags:['夜间腹泻痛醒（功能性肠病白天发作、少夜间打扰）','体重不明原因进行性下降（≥6个月下降5%）','便血、贫血或持续低热（必须排除器质性疾病）','50岁以上新发症状（需肠镜排除肿瘤）','腹部包块、症状持续加重'],
+      course:'慢性波动性病程，可持续多年至数十年，但不增加肠癌风险、不影响寿命。症状呈发作-缓解交替，与压力、饮食、感染史明显相关，需要长期管理而非“治愈”。',
+      careAndTreatments:['脑-肠轴调节是核心：压力管理、规律作息，必要时心理科会诊','记录饮食-症状日记，尝试低FODMAP饮食（建议在营养师指导下进行）','腹泻型可用止泻药（洛哌丁胺）','便秘型用可溶性膳食纤维（洋车前子壳，需逐步增量防胀气）','腹痛明显者用肠道解痉药（匹维溴铵、奥替溴铵）','认知行为治疗对部分中重度患者有效'],
+      prevention:['规律饮食，避免暴饮暴食与过度生冷刺激食物','主动减压，保持规律运动与睡眠','急性胃肠炎后注意饮食恢复，避免滥用抗生素','避免长期使用刺激性泻药（如蒽醌类）以免结肠黑变'],
+      myths:['误区：肠易激就是"肠子坏了"，迟早变肠癌。事实：IBS是功能性肠病，不会癌变；但如有便血、消瘦等报警症状，必须肠镜排除器质性疾病。','误区：得了IBS要忌口所有水果和主食。事实：无需过度忌口，可尝试低FODMAP饮食2-6周后逐类回复。'], medications:'解痉药（通用名：匹维溴铵、奥替溴铵）；益生菌（通用名：双歧杆菌三联/四联活菌）；止泻（通用名：洛哌丁胺）；渗透性泻药（通用名：聚乙二醇4000散）。' },
+    { id:'hemorrhoids', category:'digest', categoryName:'消化系统', title:'痔疮', seeDept:'肛肠外科（血栓外痔剧痛或嵌顿需急诊）',
+      desc:'直肠下端及肛管黏膜下静脉丛淤曲扩大形成的静脉团，分内痔、外痔、混合痔三类，是最常见的肛肠良性疾病。', source:'MSD诊疗手册 消化系统',
+      etiology:['核心机制：肛垫（肛管血管垫）下移及支持组织松弛，而非单纯“上火”','腹压增高：便秘用力、妊娠、久蹲、久坐、慢性咳嗽、腹水','饮食因素：低纤维饮食、饮水不足、辛辣食物与酒精刺激','排便习惯不良：如厕玩手机久蹲（>10分钟）、努挣'],
+      highRisk:['久坐久站职业人群（司机、办公室、教师）','妊娠中晚期妇女','慢性便秘或慢性腹泻人群','中老年人（盆底支持组织退化）、肥胖人群'],
+      symptoms:['便血：鲜红色，便后滴出或喷射状（与大便不混合，卫生纸染血）','脱出：排便时肿物脱出（II度痔需手推回纳，III度需手法推回，IV度不能回纳）','肛门潮湿、瘙痒（分泌物刺激）','外痔：肛缘肿物，血栓形成时突发剧痛伴蓝紫色硬结'],
+      redFlags:['便血呈暗红色或与大便混合、黑便（需排除上消化道出血及结直肠肿物）','伴体重下降、大便变细或习惯改变（肠癌报警征）','内痔脱出嵌顿不能回纳、剧痛（绞窄坏死需急诊处理）','肛周红肿热痛伴发热、波动感（肛周脓肿/肛瘘）'],
+      course:'症状与排便习惯、妊娠周期相关，呈波动性。I-II度经生活方式调整+药物治疗多可控制，III-IV度或反复出血脱出者手术治疗效果确切，关键在于改变排便习惯以防复发。',
+      careAndTreatments:['饮食核心：每日膳食纤维25-30g（蔬菜、水果、燕麦）+饮水1500-2000ml，保持大便柔软成形','戒除如厕看手机，每次蹲便≤5分钟，忌努挣','温水坐浴：40℃左右，每次10-15分钟，每日2-3次（便后最佳），可显著缓解水肿痉挛','外用栓剂/软膏（复方角菜酸酯）缓解症状，口服静脉活性药物（地奥司明）','急性血栓外痔发病72小时内可门诊取栓，疼痛立竿见影缓解','嵌顿痔、III-IV度内痔可考虑胶圈套扎或手术治疗'],
+      prevention:['高纤维饮食+充足饮水，预防便秘与腹泻','不久坐久站，每小时起身活动5分钟','如厕不看手机，控制时间','便后从前向后擦拭或温水清洗，保持肛周清洁','适量运动促进肠道蠕动'],
+      myths:['误区：便血一定是痔疮，不用管。事实：结直肠癌、息肉、炎症性肠病均可便血，45岁以上或有大肠癌家族史者首次便血必须肠镜排查。','误区：痔疮膏能根治痔疮。事实：外用药只能缓解水肿出血等症状，无法消除已形成的痔团。'], medications:'外用药（通用名：复方角菜酸酯栓/膏）；口服静脉活性药（通用名：地奥司明）；局部麻醉（通用名：利多卡因凝胶，短期用）。' },
+    { id:'hypertension', category:'cardio', categoryName:'心血管慢病', title:'原发性高血压', seeDept:'心血管内科 / 高血压专科门诊',
+      desc:'以体循环动脉血压增高（收缩压>=140mmHg和/或舒张压>=90mmHg）为特征的慢性心血管综合征，是心梗、脑卒中、肾衰的首要可控危险因素。', source:'辉瑞/强生临床心血管指南 & MSD手册',
+      etiology:['90-95%为原发性（多基因遗传+环境因素共同作用）','高盐饮食（钠敏感人群核心因素）、肥胖、酗酒、长期精神紧张','部分为继发性（肾病、肾动脉狭窄、原醛、嗜铬细胞瘤等，多见于年轻/难治性患者）','药物相关：激素、避孕药、NSAIDs（止痛药）、部分滴鼻剂可升高血压'],
+      highRisk:['年龄（男性≥55岁、女性≥65岁风险陡升）','肥胖/腹型肥胖、高盐低钾饮食','糖尿病、高脂血症、睡眠呼吸暂停者','家族史（一级亲属早发高血压）、长期大量饮酒、缺乏运动'],
+      symptoms:['多数人无明显症状——被称为"隐形杀手"','部分人可有后颈部紧绷感、头晕（血压波动明显时）','鼻出血、面部潮红（并非可靠症状）','晨起头痛、心悸、易疲劳','出现靶器官损害时表现为心绞痛、活动后气促、夜尿增多'],
+      redFlags:['血压骤升至180/120 mmHg以上','伴剧烈头痛、视物模糊、喷射性呕吐（高血压脑病）','伴胸痛胸闷、大汗（心梗可能，立即拨打120）','伴言语不清、肢体无力麻木（卒中征象）','伴胸痛、腰背痛、双下肢血压差明显（主动脉夹层可能，立即急诊）','少尿、水肿、意识障碍'],
+      course:'终身性疾病，多数需终身管理。高血压不治疗者预期寿命显著缩短（卒中/心衰/尿毒症风险倍增）；长期规范控制至目标值（一般<140/90，合并糖尿病/肾病者更严格）者风险接近正常人。夏季血压可偏低、冬季偏高，需动态调整。',
+      careAndTreatments:['限盐是第一非药物措施：每日食盐<5克（一啤酒瓶盖），警惕酱油、腌制品、加工肉中的隐形盐','饮食模式：DASH饮食（多蔬果、低脂奶、全谷物、少红肉和糖）','减重：每减1kg体重，收缩压约降1 mmHg；规律有氧运动每周150分钟','限酒：白酒<50ml/日；坚决戒烟','家庭血压监测：早（服药前/早饭前）、晚（睡前）各测2-3次取平均并记录，就诊带给医生看','遵医嘱用药：初始可能单药或小剂量联合，降压宜平稳，避免过急；血压正常是药物控制的结果，不是治愈'],
+      prevention:['出生后定期体检（每年至少测1次血压；高危者每3-6个月）','控盐、控体重、控腰围（男<90cm、女<85cm）','避免长期熬夜与高压情绪，学会放松训练','不盲目使用含麻黄碱/激素的偏方'],
+      myths:['误区：没有头晕不适就不需要吃药。事实：血压对靶器官的损害在无声中进行，正是"无症状"才更危险。','误区：降压药有依赖性吃了停不掉。事实：降压药无成瘾性，血压下降靠药物维持，停药后反弹恰恰说明病情需要持续控制。','误区：血压正常了就可以停药。事实：正常是药物起效的结果，自行停药会导致血压反弹波动，诱发心脑血管事件。','误区：保健品能降血压。事实：任何保健品均无证据可靠降压，只能替代正规治疗。"以食代药"不可取。'], medications:'钙通道阻滞剂（通用名：苯磺酸氨氯地平、硝苯地平控释片）；ACEI（通用名：培哚普利）/ARB（通用名：厄贝沙坦、缬沙坦）；利尿剂（通用名：氢氯噻嗪、吲达帕胺）；β受体阻滞剂（通用名：美托洛尔，适于合并冠心病/心衰者）。' },
+    { id:'chd', category:'cardio', categoryName:'心血管慢病', title:'冠状动脉粥样硬化性心脏病 (冠心病)', seeDept:'心血管内科（心梗发作立即拨打120，勿自行驾车就医）',
+      desc:'冠状动脉粥样硬化导致管腔狭窄或闭塞，引起心肌缺血、缺氧的心脏病，包括稳定性心绞痛、急性冠脉综合征（不稳定心绞痛/心梗）。', source:'辉瑞心血管临床指南 / MSD手册',
+      etiology:['动脉粥样硬化：LDL-C沉积血管壁形成斑块（始于青少年，随年龄进展）','危险因素聚集：高血压、糖尿病、吸烟、肥胖、家族史、年龄','斑块纤维帽破裂诱发急性血栓→管腔急性闭塞→急性心肌梗死','诱因：剧烈活动/情绪激动时心肌耗氧骤增（供不应求诱发心绞痛）、寒冷刺激'],
+      highRisk:['吸烟人群（冠心病最强危险因素之一，机制为内皮损伤和血栓倾向）','高血压、糖尿病、高脂血症"三高"患者','腹型肥胖、缺乏运动、高压力职业人群','早发冠心病家族史（男性<55岁、女性<65岁发病）、高尿酸/慢性肾病'],
+      symptoms:['心绞痛：胸骨后压榨感/闷痛/紧缩感，可放射至左肩臂、下颌、上腹、背部','持续3-5分钟，休息或含服硝酸甘油数分钟缓解；活动/饱餐/情绪激动诱发','伴出汗、心悸、恶心、濒死感','糖尿病/女性/老年人症状可不典型：表现为气促、上腹痛、牙痛、乏力','"稳定型"（诱因、程度、缓解时间固定）vs"不稳定型"（新发、加重、静息也痛——危险信号）'],
+      redFlags:['胸痛持续超过20分钟不缓解，伴大汗淋漓（急性心梗，立即拨打120静卧等待救援）','含服硝酸甘油后疼痛不缓解或5分钟后复发','伴呼吸困难、晕厥、四肢湿冷（心源性休克）','突发意识丧失（可能室颤——AED+CPR）','伴血压骤降、两上肢血压不对称（主动脉夹层）'],
+      course:'慢性进展性疾病，需终身管理。正确诊断后规范药物治疗可显著降低心梗/死亡风险。急性心梗"时间就是心肌"——发病2小时内开通血管成功率最高，故症状出现立即急诊而非等待观察。再狭窄/支架内血栓可通过规范服药和危险因素控制预防。',
+      careAndTreatments:['发病时急救：立即停止活动、静坐或半卧休息，舌下含服硝酸甘油1片（5分钟不缓解再含1片，最多3片；含服前确认血压不低），同时拨打120','随身携带硝酸甘油（避光保存，开盖后6个月更换）、注明有效期','服药依从性最关键：抗血小板药（阿司匹林或+氯吡格雷）、他汀、β受体阻滞剂等不可自行停','控制"三高"（血压<130/80、LDL-C目标值更低）、彻底戒烟、限酒','心脏康复：出院后在医生评估和心电监护下逐步恢复运动（以步行/太极拳等中等强度起步）','随身携带急救卡（病史、用药、过敏史、联系人）'],
+      prevention:['戒烟（开始戒烟1年内心梗风险即开始下降）','控三高、控体重（BMI<24，腹型肥胖者优先减腰围）','饮食少油盐，减少动物油、内脏、反式脂肪','四十岁以上高危人群定期体检：血脂、血糖、心电图，必要时冠脉CTA','避免暴饮暴食和过劳、情绪大起大落；冬季晨练不宜过早'],
+      myths:['误区：冠心病只能静养不能运动。事实：稳定期科学心脏康复运动可显著改善预后，降低再发事件和死亡风险；但急性期和评估前不宜自行运动。','误区：放完支架就根治了不用吃药。事实：支架只解决局部最重狭窄，弥漫的粥样硬化仍在进展，需终身规范用药控制危险因素。','误区：阿司匹林是"保健品"可以长期吃预防心梗。事实：无高危因素者常规吃阿司匹林弊大于利（出血风险）；是否需要吃应由医生评估后决定。'], medications:'抗血小板药（通用名：阿司匹林、氯吡格雷）；他汀类（通用名：阿托伐他汀、瑞舒伐他汀）；硝酸酯（通用名：硝酸甘油舌下片、单硝酸异山梨酯）；β受体阻滞剂（通用名：美托洛尔）；急救含服（通用名：速效救心丸仅辅助，硝酸甘油是一线）。' },
+    { id:'hyperlipidemia', category:'cardio', categoryName:'心血管慢病', title:'高脂血症 (血脂异常)', seeDept:'心血管内科 / 内分泌科（体检确认者首诊）',
+      desc:'血浆中胆固醇和/或甘油三酯水平升高的代谢性疾病，是动脉粥样硬化和心脑血管事件的核心可控危险因素。', source:'强生/辉瑞心血管指南 / MSD手册',
+      etiology:['原发性：多基因遗传背景下的脂质代谢调节异常（家族性高胆固醇血症为单基因病）','继发性：饮食高脂高糖、肥胖、糖尿病、甲减、肾病综合征、酗酒、药物（激素、维A酸、噻嗪类利尿剂）','甘油三酯对饮食和酒精更敏感；胆固醇升高与饱和脂肪、遗传关系更密切'],
+      highRisk:['有心脑血管病家族史（尤其早发）或本人已患动脉粥样硬化性疾病者','糖尿病、肥胖、代谢综合征患者','甲状腺功能减退、多囊卵巢综合征者','长期高脂高糖饮食、酗酒、缺乏运动人群'],
+      symptoms:['多数无任何症状（体检血脂四项发现）——因此需主动筛查','黄色瘤：眼睑内侧（睑黄瘤）、关节伸侧（肌腱黄色瘤）——提示家族性高胆固醇血症','角膜老年环（中青年出现有提示意义）','反复急性胰腺炎发作史（提示重度甘油三酯升高）'],
+      redFlags:['甘油三酯>5.6 mmol/L（急性胰腺炎高风险，需立即药物干预）','LDL-C≥4.9 mmol/L或有早发心血管病家族史（需强化降脂并排查家族性高胆固醇血症）','伴高血压/糖尿病/吸烟等多项危险因素叠加（10年心血管事件高风险）'],
+      course:'慢性代谢异常，随年龄和生活方式加重。未经控制者40-50岁后动脉粥样硬化进展加速，卒中/心梗风险数倍增加；长期（数年）规范降脂可稳定甚至逆转斑块，风险接近正常水平，但停药后血脂反弹，因此治疗是长期的。',
+      careAndTreatments:['饮食：减少动物油脂、动物内脏、油炸食品、奶油糕点；烹调油每日25g以内；用植物油并轮换种类','减少精制糖和含糖饮料（对降甘油三酯尤为重要）；戒酒（重度高甘油三酯者必须）','增加可溶性纤维（燕麦、豆类、苹果）+ 植物甾醇（植物油、坚果中天然存在）','每周≥150分钟中等强度有氧运动，减重','药物治疗：他汀是一线（高危人群LDL-C目标值更低）；甘油三酯很高时用贝特类；单用他汀不达标可联用依折麦布或PCSK9抑制剂','首次用药后4-6周复查血脂、肝酶、肌酶；长期稳定后每6-12个月复查'],
+      prevention:['20岁以上成人至少每5年查一次血脂；高危者（糖尿病/肥胖/家族史）每年查并遵医嘱','控制体重和腰围，减少久坐','少吃反式脂肪（人造奶油、植脂末、代可可脂）、控制添加糖','甲减、肾病等继发原因及时治疗'],
+      myths:['误区：血脂高靠少吃肉就能降下来。事实：血胆固醇约70-80%由肝脏合成，单纯饮食控制效果有限，高危人群必须药物干预。','误区：瘦子不会血脂高。事实：体重正常者仍可血脂异常（遗传性、高糖饮食相关），体检不能只看胖瘦。','误区：吃他汀伤肝不能长期吃。事实：他汀导致严重肝损伤的发生率极低，且监测可控；相较之下心梗/脑梗的风险大得多。','误区：鱼油保健品能替代他汀降脂。事实：保健品鱼油剂量远达不到降脂治疗所需的EPA/DHA处方剂量，证据等级不同。'], medications:'他汀类（通用名：阿托伐他汀、瑞舒伐他汀）；依折麦布（胆固醇吸收抑制剂，与他汀联用）；贝特类（通用名：非诺贝特，主要降甘油三酯）；处方级ω-3（通用名：二十碳五烯酸乙酯，重度高三酰甘油血症适用）。' },
+    { id:'diabetes_t2', category:'endo', categoryName:'内分泌/代谢', title:'2型糖尿病', seeDept:'内分泌科 / 糖尿病专科门诊',
+      desc:'以胰岛素抵抗为主伴胰岛素分泌相对不足为特征的慢性高血糖综合征，常合并肥胖、血脂异常、高血压，可导致多器官慢性并发症。', source:'WHO糖尿病诊疗指南 & MSD手册',
+      etiology:['胰岛β细胞功能进行性衰退 + 外周组织胰岛素抵抗','遗传因素：一级亲属患病者风险升高3-5倍','环境因素：高热量饮食、久坐少动、肥胖（尤其腹型）是主要可改变因素','妊娠期糖尿病史、多囊卵巢综合征、长期熬夜/睡眠呼吸暂停者风险增加'],
+      highRisk:['腹型肥胖者（男腰围≥90cm、女≥85cm）','一级亲属糖尿病家族史','妊娠糖尿病史或巨大儿（≥4kg）分娩史','多囊卵巢综合征、高血压/血脂异常者','年龄≥40岁人群（建议定期筛查）'],
+      symptoms:['典型"三多一少"：多饮、多食、多尿、体重不明原因下降','疲劳乏力、餐前明显饥饿感','视力模糊（血糖波动致晶状体屈光改变）','伤口愈合慢、反复皮肤疖肿','女性反复外阴阴道假丝酵母菌感染（霉菌性阴道炎反复发作者应筛查血糖）','相当比例患者早期无症状，体检发现'],
+      redFlags:['血糖>16.7 mmol/L伴恶心呕吐、呼吸深大有烂苹果味、意识模糊（酮症酸中毒，立即急诊）','心慌、手抖、冷汗、饥饿感、意识不清（低血糖，血糖<3.9 mmol/L，清醒者立即补糖15g，重复监测）','血糖>33.3 mmol/L伴严重脱水、意识障碍（高渗状态，死亡率高，立即急诊）','足部破溃/发黑/发热（糖尿病足坏疽风险，立即就诊）','视物骤降、眼痛（增殖性视网膜病变/眼底出血）','尿蛋白持续阳性、水肿（糖尿病肾病进展）'],
+      course:'不可逆的慢性进展性疾病。早期通过生活方式+口服药多可良好控制；随病程延长（通常10年以上）β细胞功能递减，部分需胰岛素治疗。血糖长期达标（HbA1c<7%）可显著降低微血管并发症（眼/肾/神经）风险40-70%，大血管风险亦随之下降。',
+      careAndTreatments:['饮食：控制总热量而非"饥饿疗法"，主食定量粗细搭配（全谷物占1/3-1/2）；蔬菜充足；限制含糖饮料和甜食；进餐顺序：汤→菜→肉→主食','运动：餐后30-60分钟中等强度运动（快走）20-30分钟有助于降餐后血糖，每周≥150分钟','血糖自我监测：空腹+餐后2小时（指尖血或动态血糖），并记录饮食/运动','每3个月查糖化血红蛋白（反映近3个月平均水平，目标一般<7%个体化）','每年筛查并发症：眼底照相、尿微量白蛋白、足部检查（感觉+血管）、血脂','规范用药：二甲双胍为多数患者的基础用药；不可自行停药；学会识别和处理低血糖'],
+      prevention:['高危人群（肥胖/家族史/妊娠糖尿病史）每年筛查空腹血糖和HbA1c','保持健康体重（减重5-10%即可显著改善胰岛素抵抗）','减少精制碳水和含糖饮料，增加全谷物和膳食纤维','避免久坐，每坐1小时起身活动','妊娠糖尿病妇女产后定期复查，哺乳有助于降低子代远期糖尿病风险'],
+      myths:['误区：吃苦瓜/南瓜可以治愈糖尿病。事实：没有任何单一食物能替代降糖药；苦瓜提取物的动物实验剂量与日常进食量完全是两码事。','误区：无糖食品可以敞开吃。事实：无糖≠无碳水，无糖饼干主要仍是淀粉，消化后照样升血糖，需计入总热量。','误区：打胰岛素会"上瘾"依赖。事实：胰岛素是人体自身激素，是否需要应用取决于病情（口服药失效/胰岛功能差时），不是成瘾。'], medications:'双胍类（通用名：二甲双胍，首选一线）；SGLT2抑制剂（通用名：达格列净、恩格列净）；DPP-4抑制剂（通用名：西格列汀）；GLP-1受体激动剂（通用名：司美格鲁肽，降糖同时减重护心肾）；胰岛素（基础/预混等）。' },
+    { id:'gout', category:'endo', categoryName:'内分泌/代谢', title:'高尿酸血症与痛风', seeDept:'风湿免疫科 / 内分泌科',
+      desc:'嘌呤代谢紊乱（和/或尿酸排泄减少）导致血尿酸过高，尿酸盐结晶沉积关节引发的急性炎性疾病，可累及肾脏（痛风石、肾结石）。', source:'UpToDate 痛风管理循证指南',
+      etiology:['尿酸生成过多：高嘌呤饮食（内脏、浓汤、部分海鲜）、遗传性代谢缺陷、血液病/肿瘤放化疗后细胞破坏','排泄减少（占90%）：肾功能减退、胰岛素抵抗、利尿剂（噻嗪类、袢利尿剂）、肥胖','酒精（尤其啤酒）既增加尿酸生成又竞争性抑制排泄','诱因：暴饮暴食/酗酒、受凉、剧烈运动/扭伤、手术、感染、快速降尿酸药本身'],
+      highRisk:['有痛风家族史、肥胖、代谢综合征、2型糖尿病人群','长期饮酒者（啤酒+海鲜=经典组合）','高血压/心衰长期服利尿剂者','慢性肾病（CKD 3期以上）患者','高嘌呤职业饮食人群（沿海地区）'],
+      symptoms:['急性关节炎：夜间突发单关节剧痛，6-12小时达高峰，第一跖趾关节（大脚趾根部）占半数以上','局部红、肿、热、痛，触痛极敏感（被单触碰都痛）','可累及足背、踝、膝、手指、腕；多为单关节起病','发作可自行缓解（数小时-2周），间歇期无症状——但结晶仍在沉积','慢性期：痛风石（耳廓、关节附近皮下白色粉笔样结节）、关节畸形','肾脏：尿酸性肾结石（腰痛血尿）、尿酸性肾病（夜尿增多）'],
+      redFlags:['发作伴高热寒战、畏寒（需排查化脓性关节炎/败血症，立即就诊）','尿量骤减、无尿或剧烈腰痛伴血尿（尿酸性肾结石梗阻，急诊）','痛风石破溃继发感染','首次发作但血尿酸极高（>600μmol/L）或年轻患者（警惕继发性病因）'],
+      course:'急性发作不治疗通常1-2周自行缓解。不长期控制尿酸者发作频率逐年增加（每年1-2次→每月），最终形成痛风石和关节破坏、肾损害。规范降尿酸治疗数年后血尿酸持续达标，痛风石可逐渐溶解，发作显著减少，属可"临床治愈"的代谢病。',
+      careAndTreatments:['急性期：卧床休息、抬高患肢、局部冷敷（切勿热敷、按摩、活动患肢！）；消炎镇痛（NSAIDs如依托考昔、秋水仙碱，疼痛评分高可短期激素）','降尿酸药在急性完全缓解后2周左右开始，从小剂量起始、长期维持','每日饮水>2000ml（心肾功能允许者），保证尿量','限高嘌呤食物：动物内脏、浓肉汤/火锅汤、凤尾鱼/沙丁鱼、部分贝壳类','限酒尤其啤酒、白酒，避免果糖饮料（果糖促进尿酸生成）','碱化尿液（碳酸氢钠，需遵医嘱，尤其有肾结石/用苯溴马隆者）','控制体重、降压降糖同步进行'],
+      prevention:['高危人群定期查血尿酸（体检即可）','避免长期大量饮酒和含糖软饮','饮食中适量牛奶、低脂乳制品（促尿酸排泄）','慎用噻嗪类利尿剂、小剂量阿司匹林（长期服用需医生权衡）','早期启动降尿酸比拖到痛风石期再治容易得多'],
+      myths:['误区：痛风发作时赶紧吃降尿酸药。事实：急性期骤降尿酸会溶解关节内结晶引发"溶晶痛"，反而加重。先抗炎镇痛，缓解后再启动降尿酸。','误区：喝浓骨头汤/小苏打水能治痛风。事实：骨头汤嘌呤极高；小苏打水的碱化作用微弱且含钠高。','误区：啤酒没事、白酒度数高才危险。事实：啤酒含鸟嘌呤+酒精抑制尿酸排泄，是痛风"最危险饮品"，红酒也需限制。'], medications:'急性期消炎镇痛（通用名：依托考昔/塞来昔布、秋水仙碱、糖皮质激素泼尼松）；降尿酸（通用名：别嘌醇、非布司他、苯溴马隆，需专科评估肾功能后选择）。' },
+    { id:'hypothyroidism', category:'endo', categoryName:'内分泌/代谢', title:'甲状腺功能减退症', seeDept:'内分泌科',
+      desc:'甲状腺激素合成或分泌不足导致的全身代谢减低综合征，最常见病因是自身免疫性甲状腺炎（桥本氏病）。', source:'MSD诊疗手册 内分泌篇 / UpToDate',
+      etiology:['自身免疫性甲状腺炎（桥本病，最常见，尤其女性）','医源性：甲状腺手术、放射性碘治疗、颈部放疗后','药物性：过量抗甲状腺药（甲巯咪唑）、锂剂、胺碘酮','碘缺乏或碘过量（新生儿及缺碘地区）','垂体/下丘脑病变（中枢性甲减，罕见但需鉴别）'],
+      highRisk:['女性（男女比约1:5-10）、产后一年内（产后甲状腺炎）','桥本甲状腺炎家族史','颈部手术/放疗史','1型糖尿病、肾上腺功能减退等自身免疫病共病者'],
+      symptoms:['低代谢：乏力、怕冷、少汗、体重增加（黏液性水肿为主，非脂肪）、便秘','皮肤：干燥脱屑、毛发稀疏、眉毛外1/3脱落（外侧眉稀）、面部/眼睑浮肿（黏液性水肿）','精神神经：记忆力减退、反应迟钝、嗜睡、抑郁；甲减是老年认知症状的可逆原因之一','心血管：心率减慢（<60次/分）、心包积液','肌肉关节：肌肉酸痛无力、僵硬','生殖：月经紊乱/月经过多、不孕、性欲减退','儿童：生长迟缓、智力发育落后（克汀病——新生儿筛查的重要性）'],
+      redFlags:['嗜睡难醒、低体温（<35℃）、心动过缓、呼吸减慢（黏液性水肿昏迷前期，立即急诊）','声嘶+甲状腺迅速肿大/呼吸困难（巨大甲状腺肿压迫气道）','严重贫血+明显水肿+长期未治（排查垂体病变）'],
+      course:'绝大多数需终身甲状腺激素替代治疗。替代后症状数周至数月逐渐改善，需根据复查调整剂量。妊娠期需求增加约30%，须在孕前/孕早期评估调整。继发性（药物/术后/碘性）甲减经处理后可能恢复，需个体化。',
+      careAndTreatments:['首选替代：左甲状腺素钠（L-T4），晨起空腹顿服，与食物/其他药间隔≥30-60分钟（尤其钙片、铁剂、豆奶、牛奶、咖啡均影响吸收）','剂量个体化（一般1.6μg/kg/日起始，老年/心脏病者小剂量起步）','每4-6周复查TSH、FT4，达标后每6-12个月复查','服药依从性：擅自停药/减量2-4周即代谢复降，症状反弹','碘营养适量即可：桥本甲减无需刻意补碘，海带紫菜大量吃反而可能刺激免疫'],
+      prevention:['甲状腺功能异常家族史者体检加查甲功五项（TSH、FT3、FT4、抗体）','孕前/孕早期筛查甲功（甲减影响胎儿神经发育）','颈部手术后/碘治疗后定期监测甲功','新生儿足跟血TSH筛查（我国常规，可防克汀病）'],
+      myths:['误区：甲减吃海带紫菜/补碘能治好。事实：桥本（自身免疫）是甲减最常见原因，补碘无治疗作用，碘过量反而可能加速破坏。需药物治疗。','误区：甲减药吃了就停不掉所以先不吃。事实：甲减不治疗会显著损害心脏、血脂、认知和生育，激素替代是生理性补充而非成瘾药物。','误区：甲减就是"发福"，减肥就行。事实：黏液性水肿是代谢病表现，减重无效，需纠正甲状腺激素。'], medications:'甲状腺激素替代（通用名：左甲状腺素钠片，如优甲乐/雷替斯，剂量需按化验结果个体化调整）。' },
+    { id:'eczema', category:'skin', categoryName:'皮肤科', title:'特应性皮炎 / 湿疹', seeDept:'皮肤科（反复发作需评估过敏进程）',
+      desc:'具有遗传倾向的慢性、复发性炎症性皮肤病，核心机制是皮肤屏障功能受损+Th2型免疫异常，表现为剧烈瘙痒和特征性皮损。', source:'强生/MSD 皮肤病诊疗指南',
+      etiology:['皮肤屏障基因缺陷（丝聚蛋白FLG突变）→经皮水分丢失增加、外界刺激物/过敏原易渗入','免疫异常：Th2型炎症反应（IL-4/IL-13等因子驱动）','诱发/加重因素：干燥、肥皂过度清洁、出汗、尘螨、宠物、精神压力、皮肤感染（金黄色葡萄球菌定植增多）','"过敏进程"起点：婴幼儿湿疹常先于哮喘/过敏性鼻炎出现'],
+      highRisk:['父母有湿疹/哮喘/过敏性鼻炎等特应性疾病家族史者','婴幼儿（尤其4-6月龄起）、干燥肤质人群','城市生活、过度卫生环境（卫生假说）','压力大、睡眠差人群（神经免疫轴影响）'],
+      symptoms:['瘙痒剧烈（患者主诉"痒得钻心"），夜间加重','急性期：红斑、针尖丘疹、丘疱疹，可有渗出、结黄痂','亚急性/慢性期：皮肤干燥、脱屑、肥厚、苔藓样变','部位随年龄变化：婴儿-面颊/额头/四肢伸侧；儿童-肘窝/腘窝/颈部；成人-手部/眼周/泛发','色素沉着或减退、皮纹加深（反复搔抓）','病程慢性反复，冬季加重、夏季减轻（多数人）'],
+      redFlags:['皮损突然加重、出现蜜黄色厚痂或脓疱（继发金黄色葡萄球菌感染——脓疱疮）','伴高热、精神差（感染扩散）','眼周红肿流泪、睑缘炎（特应性角膜炎表现）','全身弥漫红斑、脱屑（红皮病型——需住院评估）','皮损泛发且常规治疗难以控制（需生物制剂/系统治疗）'],
+      course:'多数婴幼儿随年龄增长症状减轻（约50%在学龄前改善、部分持续至成人）。慢性病需长期管理：坚持保湿可减少发作频率约50%、减轻激素用量。控制目标：达到"清除或几乎清除"皮损，而非追求一次根治。',
+      careAndTreatments:['基础治疗（无论轻重、无论是否在用药都要做）：每日至少2次、洗浴后3分钟内足量涂抹保湿润肤霜（每周用量成人约200-500g，越油腻越有效）','洗浴：水温32-37℃、时间5-10分钟，用温和无皂清洁剂，忌搓澡巾/热水烫洗','止痒：口服抗组胺药（西替利嗪等）帮助止痒，剪短指甲；冷敷止痒；分散注意','抗炎：发作期外用糖皮质激素（弱效-中效如地奈德、糠酸莫米松），面部/皱褶用弱效、躯干四肢用中效；好转后逐渐减量停药，不突然停','面部/生殖器等敏感部位或激素减量困难的慢性期：钙调磷酸酶抑制剂（他克莫司/吡美莫司，无激素副作用）','中重度顽固病例：光疗或系统治疗（JAK抑制剂、度普利尤单抗等生物制剂）','回避诱因：棉质衣物（勿穿化纤羊毛）、过热出汗、压力管理'],
+      prevention:['出生后早期（尤其高危儿）坚持每日保湿可降低湿疹发生率','避免过度清洁：碱性肥皂/频繁烫洗均破坏屏障','室内温度适宜勿过热（出汗是主要瘙痒诱因）、湿度保持50-60%','明确食物过敏者忌口（幼儿常见鸡蛋/牛奶/花生），但不应盲目扩大忌口范围致营养不良','母乳喂养可降低高危婴儿早期湿疹风险（但不能保证不发病）'],
+      myths:['误区：湿疹是因为皮肤"太湿"，要保持干燥。事实：恰恰相反，湿疹是皮肤屏障失水干燥所致，大量保湿是第一线治疗。','误区：激素药膏"有毒"绝不能用。事实：外用激素是控制中重度湿疹的一线药物，规范短期使用安全有效；怕激素而硬扛、越抓越重才是真正的伤害。','误区：湿疹是"湿毒"，要喝中药/放血排毒。事实：湿疹无"湿毒"，不规范"排毒"疗法常导致感染和病情恶化。'], medications:'保湿润肤剂（医用润肤霜，非药物但核心）；外用糖皮质激素（通用名：氢化可的松、地奈德、糠酸莫米松乳膏）；钙调磷酸酶抑制剂（通用名：他克莫司软膏、吡美莫司乳膏）；口服抗组胺（通用名：西替利嗪）。' },
+    { id:'herpes_zoster', category:'skin', categoryName:'皮肤科', title:'带状疱疹 (蛇缠腰)', seeDept:'皮肤科（眼部、耳部带状疱疹需联合眼科/耳鼻喉急诊评估）',
+      desc:'水痘-带状疱疹病毒（VZV）在感觉神经节潜伏后再激活，引起的沿单侧神经分布的簇集性水疱+神经病理性疼痛。', source:'MSD诊疗手册 皮肤病篇',
+      etiology:['儿童期患水痘后，病毒终身潜伏于脊髓后根/颅神经节','再激活触发：年龄增长导致的细胞免疫衰退（VZV特异性T细胞功能下降）、免疫抑制（肿瘤、化疗、激素、HIV感染）、疲劳/精神压力/创伤/其他感染','活动期水疱液有传染性（可致未免疫者感染水痘，非直接传染带状疱疹）'],
+      highRisk:['50岁以上人群（发病率随年龄陡增）','免疫抑制/免疫缺陷者（风险数倍于常人、症状重）','糖尿病、慢性肾病、恶性肿瘤患者','长期疲劳、压力大的人群（近年年轻化与熬夜压力相关）'],
+      symptoms:['前驱:出疹前数日局部皮肤灼热、刺痛、瘙痒或感觉异常（易误诊为心绞痛/胆囊炎/腰扭伤）','红斑基础上出现成簇粟粒至绿豆大水疱，沿单侧周围神经呈带状分布','明显神经痛：烧灼样、电击样、针刺样，轻触即痛（触诱发痛）；可先于水疱出现','好发：胸背部/腰腹部（肋间神经）＞头面部（三叉神经，眼支最危险）；多单侧不越过中线','7-10天水疱结痂，2-4周脱痂，遗留暂时性红斑'],
+      redFlags:['眼支受累：眼周/鼻尖水疱伴眼红、畏光、视力下降（病毒性角膜炎可致盲，需眼科急诊）','耳道/耳廓疱疹伴面瘫、耳鸣、听力下降、眩晕（Ramsay Hunt综合征——面瘫+带状疱疹+听力障碍三联）','播散型：超过3个及以上神经节段/全身泛发水疱（提示严重免疫缺陷，需住院）','持续超过1个月的疼痛未控制（早期控制疼痛预防慢性化）'],
+      course:'急性期疼痛2-4周；约10-20%患者出现后遗神经痛（PHN，皮疹消退后仍痛≥1个月），60岁以上和急性期剧痛者风险最高。PHN可持续数月甚至数年。72小时内规范抗病毒可显著降低PHN发生率，故"时间窗"至关重要。',
+      careAndTreatments:['抗病毒治疗黄金72小时：伐昔洛韦/泛昔洛韦口服（根据肾功能调整剂量），尽早开始哪怕已过72小时但有新水疱也应启动','镇痛：急性期足量镇痛；神经病理性疼痛用加巴喷丁/普瑞巴林（小剂量起始逐渐加量）','局部护理：水疱勿挑破，可用炉甘石洗剂/阿昔洛韦乳膏；渗出多用硼酸溶液湿敷；覆盖防摩擦','皮疹区域单独使用毛巾衣物，禁接触孕妇（未患过水痘者）、新生儿和免疫低下者（水疱液具传染性）','营养休息、避免熬夜焦虑（免疫状态是恢复关键）','50岁以上或急性期剧痛者：抗病毒联合早期神经痛药物、糖皮质激素需医生评估（不常规单用）'],
+      prevention:['重组带状疱疹疫苗（50岁及以上推荐接种，保护效力>90%，即使既往患过也可接种防复发）','控制血糖、避免长期熬夜过劳、均衡营养（维持细胞免疫）','急性期患者隔离皮疹直至全部结痂（尤其远离未免疫孕妇/婴幼儿/免疫抑制者）'],
+      myths:['误区：缠腰一圈就会死人。事实：病毒沿单侧神经分布，极少越过身体中线"缠一圈"；这种说法完全没有解剖学依据。','误区：用墨水/草药/符咒"画圈"能封住毒气。事实：外用污染物质会导致继发感染甚至坏死性筋膜炎，害人不浅。','误区：得过一次就终身免疫。事实：带状疱疹可复发（尤其免疫低下），疫苗可显著降低复发和后遗痛风险。'], medications:'抗病毒（通用名：伐昔洛韦、泛昔洛韦、阿昔洛韦）；神经痛治疗（通用名：加巴喷丁、普瑞巴林）；外用（通用名：炉甘石洗剂、喷昔洛韦乳膏）。' },
+    { id:'urticaria', category:'skin', categoryName:'皮肤科', title:'荨麻疹 (风疙瘩)', seeDept:'皮肤科 / 急诊（伴呼吸困难或晕厥时）',
+      desc:'由皮肤黏膜小血管扩张及通透性增加引起的风团样反应，属肥大细胞释放组胺等介质所致，急性（<6周）居多。', source:'强生/MSD 皮肤病指南',
+      etiology:['免疫（IgE介导，即过敏）：食物（虾蟹/坚果/蛋/水果），药物（青霉素等），昆虫叮咬','非免疫（直接刺激肥大细胞）：阿司匹林/NSAIDs（止痛药）、阿片类、造影剂、运动后冷热刺激（胆碱能性/寒冷性荨麻疹）','物理因素：冷、热、压力（划痕症）、日光、振动','感染：感冒/幽门螺杆菌/寄生虫感染是儿童慢性荨麻疹常见原因','慢性特发性（>6周）：相当比例找不到明确诱因，属自身免疫/体质因素，检查存在意义有限'],
+      highRisk:['特应性体质（湿疹/过敏性鼻炎/哮喘）者','正在使用NSAIDs/阿片类药物者','急性感染、发热期间人群','甲状腺自身抗体阳性者（慢性自发性荨麻疹相关）'],
+      symptoms:['风团：突发红色或苍白色隆起，边界清楚，形态不规则','剧烈瘙痒（"风一样来去"）','单个风团24小时内完全消退不留痕迹，但别处新起（此起彼伏为特征）','可伴皮肤划痕症（搔抓后隆起条索）','伴血管性水肿：眼睑/口唇/外阴等松弛部位肿胀','部分伴腹痛、关节痛（荨麻疹性血管炎/全身型）'],
+      redFlags:['伴喉头水肿表现：声音嘶哑、喘鸣、呼吸困难、吞咽困难（过敏性休克前兆，立即急诊并肌注肾上腺素）','伴头晕、血压下降、出冷汗（过敏性休克）','风团持续>24小时不消退、压之不褪色、愈合留色素沉着（提示血管炎——需活检）','伴高热、关节肿痛、肾功能异常（排查结缔组织病/血管炎）'],
+      course:'急性荨麻疹（<6周）大多1-3周内自行缓解（食物/感染相关者去除诱因即愈）。慢性荨麻疹（>6周）约50%在半年-1年内缓解、部分持续数年，用抗组胺规律控制多预后良好，不影响寿命；关键是按疗程规范用药而非"痒了才吃"。',
+      careAndTreatments:['首选二代抗组胺药：氯雷他定/西替利嗪等，规律服药控制后逐步减量（疗程性治疗而非按需服药）','抗组胺常规剂量控制不佳时，可遵医嘱加量（最高可至4倍）或联用不同机制药','发作期记录饮食和接触物日记，排查诱因（慢性者避免过度忌口，除非明确相关）','停用可疑药物/食物（尤其NSAIDs止痛药、酒精）','冷敷止痒；避免热水澡、饮酒、精神紧张（均扩张血管加重）','急症：出现呼吸困难/头晕立即急诊——严重时需肌注肾上腺素、吸氧、建立静脉通路'],
+      prevention:['明确食物过敏原者严格回避（IgE检测+食物日记结合判断）','慎用/避免NSAIDs（布洛芬/阿司匹林）、吗啡类、碘造影剂','寒冷性荨麻疹者避免冷水游泳（有溺水风险）、运动后避免冷风直吹','感染后荨麻疹积极治疗原发感染','慢性荨麻疹无需盲目"排毒/增强免疫"，规范抗组胺是正道'],
+      myths:['误区：荨麻疹是免疫力低，要吃免疫增强剂。事实：荨麻疹是免疫"过度/异常反应"方向问题，多数情况与免疫力高低无关；滥用"增强免疫"产品可能加重。','误区：风团退了就是好了，不用吃了。事实：慢性荨麻疹需在症状控制后维持并规范减量，擅自停药易复发迁延。'], medications:'二代抗组胺药（通用名：氯雷他定、西替利嗪、依巴斯汀）；一代（通用名：氯苯那敏，嗜睡强，仅夜间辅助）；急性重症（通用名：肾上腺素注射、糖皮质激素，医院使用）。' },
+    { id:'migraine', category:'neuro', categoryName:'神经/痛症', title:'偏头痛', seeDept:'神经内科',
+      desc:'一种常见的原发性头痛，表现为发作性、多为单侧的搏动性中重度头痛，常伴恶心呕吐、畏光畏声，是遗传易感性+环境触发的神经血管功能障碍疾病。', source:'UpToDate 偏头痛循证指南',
+      etiology:['遗传易感性（家族聚集性，约60%患者有家族史）','三叉神经血管系统激活→释放降钙素基因相关肽（CGP）等致痛物质+硬脑膜神经源性炎症','皮质扩布性抑制（先兆的病理基础）','触发因素：睡眠紊乱（熬夜/过睡）、月经激素波动、饥饿漏餐、红酒、陈年奶酪、味精、浓咖啡或戒断、强光噪音、压力后放松（"周末头痛"）'],
+      highRisk:['女性（患病率男性3倍，与雌激素波动相关）','偏头痛家族史者','伴焦虑抑郁、慢性压力、睡眠障碍者','紧张型头痛/药物过度使用者'],
+      symptoms:['头痛：单侧或双侧、搏动性/跳痛样，中度-重度，日常活动（上楼）加重','持续4-72小时（未治疗或治疗无效时）','伴恶心/呕吐（约3/4患者）、畏光、畏声','先兆（见于约25%）：视觉先兆最常见（闪光/暗点/锯齿形亮线），渐进扩散，数分钟达峰持续<60分钟','感觉异常/言语受累少见','发作后阶段：疲乏、头皮触痛、欣快或烦躁'],
+      redFlags:['突发"霹雳样"头痛（数秒内达到最剧烈，需排查蛛网膜下腔出血）','头痛伴发热、颈项强直、皮疹（脑膜炎）','头痛伴意识障碍、抽搐、肢体无力麻木（卒中/占位/颅内压增高）','50岁以上首次新发头痛（排查颞动脉炎/占位）','头痛性质/频率/强度发生改变且持续加重','用力（咳嗽/排便/性交）诱发的爆发性头痛（后颅窝畸形/出血）','伴视乳头水肿/视野缺损进行性加重'],
+      course:'慢性复发性疾病，多数持续终身，但可通过管理显著减少发作。随年龄增长（尤其绝经后）部分患者频率减轻。主要可逆恶化因素：药物过度使用性头痛（每月用止痛药≥10-15天）、睡眠紊乱、压力。妊娠期约半数偏头痛改善（尤其无先兆者）。',
+      careAndTreatments:['急性期：发作早期足量服用非特异性止痛药（布洛芬/萘普生/对乙酰氨基酚）；中重度用曲普坦类（需处方，提示作用时间窗在发作早期）','呕吐明显者加用止吐药并选择非口服剂型（鼻喷曲普坦）','黑暗安静环境休息、冷敷/压迫颞部','预防性治疗：每月发作≥4天/严重影响生活时启动（如普萘洛尔/托吡酯/CGRP单抗等，需医生处方）','严格限制止痛药使用频率：急性期药每月<10天（复方制剂<10天、单纯NSAIDs<15天），否则药物过度使用性头痛','记头痛日记：发作日期/诱因/用药/月经关联，是调整治疗的依据','睡眠规律比睡够更重要：固定起床时间、周末勿大补觉'],
+      prevention:['规律三餐、补水、规律睡眠运动（HEAL三联：规律饮食/睡眠/运动）','识别个人触发器并适度规避（红酒、浓烈气味、极端天气变化）','压力管理（生物反馈/认知行为/正念训练有循证支持）','有先兆者严格女性需避免吸烟+雌激素避孕药（卒中风险叠加）'],
+      myths:['误区：偏头痛是脑子里长东西/中风前兆。事实：原发性偏头痛脑结构正常，但视觉先兆患者的卒中风险轻度升高（尤其合并吸烟和口服避孕药）。','误区：头痛就吃止痛药，一痛就吃。事实：无节制使用止痛药是慢性偏头痛最常见原因——止痛药本身会"制造头痛"。','误区：偏头痛无法根治就必须忍。事实：虽无法"断根"，但80%以上可通过急性+预防治疗良好控制。'], medications:'急性期（通用名：布洛芬、萘普生、对乙酰氨基酚；特异性：佐米曲普坦/利扎曲普坦等曲普坦类）；止吐（通用名：甲氧氯普胺）；预防性（通用名：普萘洛尔、托吡酯、阿米替林、CGRP单抗）。' },
+    { id:'insomnia_anxiety', category:'neuro', categoryName:'神经/心理', title:'失眠与焦虑', seeDept:'神经内科 / 心理科 / 睡眠科',
+      desc:'失眠是以入睡困难、睡眠维持障碍或早醒为特征并影响日间功能的综合征；焦虑以过度担忧紧张为核心，二者互为因果、相互加重。', source:'UpToDate 失眠障碍循证指南',
+      etiology:['失眠：急性应激、睡眠环境、白天过度补觉倒错生物钟；慢性失眠的维持因素——对睡眠的过度焦虑卧床时间过长（经典习得性条件反射）','焦虑：遗传（一级亲属风险3-5倍）、童年逆境、神经质人格、慢性压力、躯体疾病（甲亢/心律失常）','共病：抑郁障碍、广泛性焦虑、创伤后应激是慢性失眠最常见的共病','物质因素：咖啡因/尼古丁/酒精戒断/药物（激素、支气管扩张剂、部分抗抑郁药早期）'],
+      highRisk:['女性（失眠焦虑患病率约为男性2倍）','慢性压力人群（职场/学业/家庭照护、倒班工作）','既往抑郁/焦虑病史、家族史','合并慢性疼痛/心肺疾病/围绝经期人群','环境：长期熬夜倒班、深夜晚睡刷手机人群（尤其青少年）'],
+      symptoms:['失眠三主型：入睡困难（>30分钟）、维持困难（夜醒≥2次/早醒）、睡眠后无恢复感','日间症状：疲劳、注意力记忆力下降、情绪烦躁、工作易出错','焦虑核心：难以自控的过度担忧（健康/家庭/工作）、肌肉紧张、坐立不安','躯体化：心慌胸闷、口干、出汗、尿频、头晕、胃肠不适（自主神经亢进）','夜间思维奔逸躺下后脑子停不下来','惊恐发作（部分患者）：突发强烈恐惧感+心悸窒息感，急诊查无异常（常被误认为心脏病）'],
+      redFlags:['自杀/自伤念头或计划（立即精神科急诊）','伴持续情绪低落、兴趣丧失≥2周（抑郁症筛查——失眠抑郁共病率高）','幻觉、妄想、言行紊乱（精神分裂症谱系，尽快精神科）','体重骤降、手抖怕热多汗（甲亢等躯体病）','间断夜间打鼾伴呼吸暂停/日间极度嗜睡（睡眠呼吸暂停，需睡眠监测）'],
+      course:'失眠障碍若不干预可持续多年。急性失眠（应激相关）多自行缓解；慢性失眠（≥3次/周、≥3个月）自然缓解率低，但认知行为治疗（CBT-I）的长期缓解率与药物相当且无副作用复发率更低。焦虑症病程波动，规范治疗预后良好，共病抑郁需同时干预。',
+      careAndTreatments:['失眠一线治疗是CBT-I：刺激控制（困了才上床、床=睡觉不玩手机、20分钟睡不着起身）+睡眠限制（逐步压缩卧床时间至接近实际睡眠）','规律作息：每天固定起床时间（包括周末！），固定起床后见光有助于校准生物钟','环境：卧室暗、静、凉（18-22℃）；午后不咖啡因；傍晚不剧烈运动；酒精看似助眠但破坏后半夜REM','焦虑：认知行为治疗（CBT）是一线；短期苯二氮卓/非苯二氮卓类助眠（需医生评估）','呼吸调节/正念/渐进性肌肉放松训练（循证支持，可居家练习）','药物：助眠首选非苯二氮卓类（唑吡坦/右佐匹克隆）或褪黑素受体激动剂；慢性焦虑用SSRI/SNRI（需2-4周起效，勿自行骤停）','严格指征：共病抑郁/自杀风险/严重功能损害者应尽早心理科/精神科就诊，规范治疗预后好——别信"看心理科丢人"'],
+      prevention:['建立稳定节律：固定起居、睡前1小时调暗灯光停用电子屏幕','午后（14点后）不喝咖啡/浓茶/奶茶','压力管理常态化：运动/正念/倾诉','急性应激失眠早期干预（心理教育+短期睡眠指导）防慢性化','对失眠的恐惧本身是敌人：偶尔睡不好是正常生理反应，越焦虑越睡不着'],
+      myths:['误区：失眠就得吃安眠药，吃了就离不开了。事实：新一代助眠药规范短期使用依赖风险低；而不治疗的慢性失眠对心脏、代谢、认知和情绪的损害远大于药物副作用风险。','误区：睡前喝点红酒助眠。事实：酒精缩短入睡但破坏后半夜深睡眠和REM，导致睡眠碎片化、早醒，长期等于更差睡眠。','误区：每天必须睡够8小时，少睡一小时就伤身。事实：个体差异大（7-9小时范围），睡眠质量比时长更重要；为凑时长赖床反而打乱节律。'], medications:'非苯二氮卓类（通用名：唑吡坦、右佐匹克隆）；褪黑素受体激动剂（通用名：雷美替胺）；短程抗焦虑（通用名：坦度螺酮、丁螺环酮）；SSRI/SNRI（通用名：舍曲林、文拉法辛——一线抗焦虑抗抑郁）。' },
+    { id:'bppv', category:'neuro', categoryName:'神经/痛症', title:'良性阵发性位置性眩晕 (耳石症)', seeDept:'神经内科 / 耳鼻喉科',
+      desc:'椭圆囊耳石颗粒脱落进入半规管，头位变化时刺激壶腹嵴引发短暂剧烈眩晕，是最常见的周围性眩晕病因（约占半数）。', source:'MSD诊疗手册 神经篇 / UpToDate',
+      etiology:['内耳椭圆囊耳石（碳酸钙结晶）变性脱落，悬浮于半规管内（后半规管占85%以上）','退行性变（年龄相关）、头部/耳部外伤、长期固定体位卧床、内耳供血障碍','与骨质疏松、偏头痛、既往前庭神经炎史相关'],
+      highRisk:['50-70岁中老年人（女性略多）','头部外伤术后或长期卧床/久坐不动者','骨质疏松、偏头痛患者'],
+      symptoms:['头位变化时诱发：起床、躺下、翻身、抬头晾衣、低头系鞋带','眩晕突发剧烈，通常持续<1分钟后自行停止、可再次诱发（此起彼伏为特征）','伴恶心甚至呕吐、面色苍白、出汗','无耳鸣、无听力下降、无意识障碍（是与梅尼埃病、后循环缺血的关键鉴别点）','平衡不稳可持续数小时（残余眩晕感）'],
+      redFlags:['眩晕伴新发持续耳鸣/听力下降（梅尼埃病、突发性聋，72小时内就诊）','伴复视、言语不清、吞咽困难、面舌麻木、共济失调（中枢性/小脑病变）','伴肢体无力麻木、行走偏斜（后循环卒中急诊）','眩晕持续存在与体位无关、进行性加重','伴剧烈枕部头痛、视物成双','伴意识改变立即急诊'],
+      course:'未经处理约半数患者3个月内自行缓解，但复发率高（3年内约1/3复发）。耳石复位（Epley等手法）有效率约80%，多数1-2次复位治愈；反复复位仍复发者可学会家庭复位法。预后良好。',
+      careAndTreatments:['首选治疗：耳石复位手法（Epley/Semont，医生操作，当场见效；切勿自行暴力转头）','复位后24-48小时内避免剧烈体位变化，一周后逐步恢复正常活动','发作时立即坐下或蹲下扶稳，防跌倒（睡眠时适当垫高枕头、起床动作放缓）','急性期恶心呕吐严重时可短期用前庭抑制剂，好转后尽快停用（长期服用会妨碍前庭代偿）','反复发作或复位后残留不稳：前庭康复训练（Brandt-Daroff练习）'],
+      prevention:['防头部外伤（骑车戴头盔）、避免长时间单一头部体位','骨质疏松者规范治疗与补钙','起床坚持"三个半分钟"：醒后躺半分钟、坐起半分钟、双腿下垂床沿半分钟','发作期地面防滑、起夜留灯防跌倒'],
+      myths:['误区：眩晕是颈椎病压迫血管，去正骨/牵引/按摩就能好。事实：绝大多数位置性眩晕是耳石症；暴力推拿正骨不仅无效，还可能损伤椎动脉或使耳石再次脱落。','误区：输液"通血管"能治头晕。事实：BPPV不需要任何"活血通血管"治疗，一次正确复位即可解决，乱输液只会耽误治疗。','误区：头晕要躺着静养不动。事实：复位后长期卧床不动反而延缓前庭代偿，应在安全前提下逐步恢复活动。'], medications:'手法复位是根治性治疗；药物仅辅助：急性期止晕（通用名：地芬尼多、苯海拉明）；止吐（通用名：甲氧氯普胺）。' },
+    { id:'peds_fever', category:'peds', categoryName:'儿科常见', title:'小儿发热 (儿童发烧)', seeDept:'儿科/儿童发热门诊（<3月龄发热随时急诊）',
+      desc:'机体对感染的正常生理反应（免疫系统工作标志），发热本身不是疾病。家长的任务是观察精神状态而非只盯着体温数字。', source:'MSD诊疗手册 儿科篇 & WHO儿童发热指南',
+      etiology:['病毒感染最常见（占90%）：普通感冒、幼儿急疹（热退疹出）、流感、新冠、幼儿急疹','细菌感染：扁桃体炎/中耳炎/肺炎/尿路感染/脑膜炎等','其他：出牙（不引起高热）、中暑、免疫反应、疫苗后反应（接种后1-2天低热）、川崎病/炎症性疾病','捂热不当可致体温继续升高（非感染因素，但最常见危险场景）'],
+      highRisk:['3个月以下婴儿（免疫系统未成熟，发热即危重信号）','早产/低出生体重、有慢性基础病（先心病、免疫缺陷）儿童','营养不良儿童','未按时完成基础免疫接种者'],
+      symptoms:['体温升高：低热37.3-38℃、中等38.1-39℃、高热39.1-41℃、超高热>41℃','伴面色发红、额头/躯干发热、口唇干燥','感染伴随症状：流涕/咳嗽（呼吸道）、腹泻呕吐（肠道）、尿频尿痛（尿路）、皮疹（幼儿急疹）','精神：发热儿童应能吃能玩、有互动——精神好比体温数字更重要','热性惊厥（6月龄-6岁）：高热初期突发双眼上翻、四肢抽动、意识不清，多为良性（1-3分钟自停）'],
+      redFlags:['<3个月婴儿体温≥38℃（直肠温）——无论精神如何，立即急诊！','精神萎靡、嗜睡难唤醒、异常哭闹/眼神呆滞、对玩具无反应','持续高热（≥39℃，或>38.5℃超过3天）不退','皮疹按压不褪色（紫癜样——脑膜炎球菌可能）、颈部僵硬','抽搐持续>5分钟或反复发作/局部抽搐/意识未恢复','呼吸急促费力、口唇发绀、呻吟、胸凹（呼吸困难）','囟门隆起/凸出、剧烈呕吐不能进食进水','尿量明显减少（<4小时无尿）、哭时无泪、口干']
+      , course:'病毒感染发热通常呈"3天规律"：第1天升到高峰→持续1-3天→逐渐退热。退热药仅缓解不适，不改变病程。幼儿急疹常在热退后出玫瑰色皮疹。发热总病程持续3-5天仍波动、但精神好转趋势出现时不必过度恐慌。任何发热若超过5天需复诊评估。',
+      careAndTreatments:['退热目标：让孩子舒适，而非追求体温"正常"——退到38℃左右精神好转即可','发热药物治疗：≥2月龄可用对乙酰氨基酚（≥6月龄可用布洛芬），按体重给药、勿按年龄估算；两次用药间隔至少4-6小时，24小时内≤4次','物理降温辅助：减少衣物包裹（少穿）、温水擦拭/洗澡、多饮水；禁止酒精擦浴、禁止冰敷/冰枕、禁止捂汗','补水第一：多饮温水/口服补液盐，观察尿量（比喝水量更可靠）——尿量比平日减半即应警惕','观察记录：每4小时记录体温+精神+饮水尿量+伴随症状变化','特殊情况：热性惊厥发作时侧卧防误吸、清理周围硬物、不塞东西入口、记录发作时间、>5分钟或反复即急诊'],
+      prevention:['按时完成计划免疫（一类二类疫苗）','勤洗手、避免去人群密集密闭场所（尤其流感季）','婴儿避免过厚包裹：摸后颈温热无汗即可（手脚偏凉正常）','母乳/均衡营养、规律作息、适度户外活动增强免疫'],
+      myths:['误区：发烧要捂汗退烧。事实：儿童体温调节能力弱，捂汗可致"捂热综合征"——高热惊厥、脱水、甚至死亡；正确是减少衣物散热。','误区：酒精擦退烧快。事实：酒精经皮肤吸收可致急性酒精中毒、抽搐、呼吸抑制，禁用。','误区：吃了退烧药体温必须正常，否则再吃药。事实：退烧药维持4-6小时、药效过后体温回升是正常过程；按体重足量足间隔即可，频繁给药有肝肾毒性。','误区：输液退烧快不伤身。事实：普通病毒感染发热输液不能缩短病程，反而增加不良反应和静脉穿刺痛苦。'], medications:'对乙酰氨基酚（10-15mg/kg/次，间隔4-6h，24h内≤4次）或布洛芬（5-10mg/kg/次，间隔6-8h）——两种不常规交替使用。' },
+    { id:'peds_hfm', category:'peds', categoryName:'儿科常见', title:'手足口病', seeDept:'儿科/儿童感染科（重症征象立即急诊）',
+      desc:'由肠道病毒（柯萨奇A16、EV71为主等）引起的儿童常见丙类传染病，多数轻症自限，少数可发展为脑干脑炎/神经源性肺水肿/循环衰竭。', source:'WHO手足口病管理指南 / MSD手册',
+      etiology:['病原体：肠道病毒属，柯萨奇病毒A16型（轻症多见）与肠道病毒71型（EV71，重症/死亡主要病原）','传播：粪-口、呼吸道飞沫、接触疱疹液及被污染的玩具/餐具（病毒在外界存活时间长）','易感：5岁以下尤其高发；托幼机构聚集性疫情常见','流行季节：夏秋季为主，四季散发'],
+      highRisk:['5岁以下尤其3岁以下幼儿（免疫系统未成熟，重症多见于<3岁）','未接种EV71疫苗者','免疫力低下儿童','集体机构（幼儿园/早教）内接触后'],
+      symptoms:['潜伏期3-7天','低-中等度发热（37.8-39℃）','口腔：咽部/颊黏膜/舌/口唇内侧小水疱→疼痛性溃疡（吞咽痛拒食流涎）','皮疹：手掌/足底/臀部斑丘疹或小水疱（离心性分布——离心性，"四部曲"：口、手、足、臀）','部分伴食欲不振、乏力、低热；多数精神可','恢复期：1周左右水疱干涸、痂皮脱落、不留瘢痕（指甲脱落少见且可再生）'],
+      redFlags:['持续高热不退、精神差嗜睡或易惊（警觉脑炎征象）','肢体抖动/震颤/肌阵挛（神经系统受累，EV71脑干脑炎危险征象——立即急诊！）','频繁呕吐、抽搐、颈项强直','呼吸急促费力、发绀、咳粉红色泡沫痰（神经源性肺水肿前兆）','面色苍白、四肢湿冷、心率增快（循环衰竭/休克征象）','3天无尿/尿少、囟门隆起（婴儿）'],
+      course:'多数7-10天自愈。重症多在病程第1-3天快速进展（尤其发热超过3天不退且精神萎靡者，需高度警惕），第5天后出现并发症的概率显著降低。留疤罕见，指甲/趾甲脱落可发生于病后数周，可再生。',
+      careAndTreatments:['无特效抗病毒药，对症支持：退热用对乙酰氨基酚或布洛芬（按体重剂量）','口腔护理：温凉流食/软食（避免酸辣烫刺激），可用含利多卡因或凝胶类（遵医嘱）缓解餐前疼痛','皮肤护理：保持清洁、剪短指甲防抓破疱疹、继发感染时外用抗生素软膏','隔离：居家隔离2周或至疱疹完全干涸；家长处理粪便/污染物后严格洗手（含氯消毒剂）','密切观察72小时内重症前兆：精神、肢体抖动、呼吸','保证液体摄入，观察尿量'],
+      prevention:['EV71灭活疫苗（6月龄-5岁，越早接种越好、鼓励12月龄前完成）：有效预防EV71所致重症手足口病','勤洗手（饭前便后、外出归来）是家庭防控核心','流行季少去人多密闭儿童场所、不与他人共用毛巾餐具玩具','玩具/餐具定期清洗消毒；不与患病儿童共用物品'],
+      myths:['误区：手足口病一定很可怕。事实：95%以上轻症自限；真正的危险只在于未识别重症征象，学会观察精神/肢体/呼吸是关键。','误区：接种了EV71疫苗就不会得手足口病。事实：EV71疫苗只防EV71型（重症主要病原），柯萨奇A16等型别的轻型仍可患病，但重症风险显著降低。'], medications:'对症为主：对乙酰氨基酚/布洛芬退热；口腔局部止痛（需医生指导）；无需抗生素（合并细菌感染时除外）。' },
+    { id:'vaginosis', category:'reproductive', categoryName:'妇科/男科', title:'霉菌性阴道炎 (外阴阴道假丝酵母菌病)', seeDept:'妇科',
+      desc:'由白假丝酵母菌为主引起的外阴阴道真菌感染，约75%女性一生中至少经历一次，属妇科常见病而非不洁之病。', source:'UpToDate 妇科循证指南',
+      etiology:['假丝酵母菌（尤其白假丝酵母菌）过度生长——其本身常为阴道正常定植菌','诱因：长期使用广谱抗生素（杀灭乳杆菌，菌群失衡）、妊娠（高雌激素糖原环境）、糖尿病血糖控制不佳、免疫抑制（HIV/激素/化疗）','局部环境：潮湿闷热（紧身化纤内裤）、频繁阴道冲洗破坏微生态','诱发因素：高糖高酵母饮食、口服避孕药（部分人群）、月经前后'],
+      highRisk:['育龄期尤其妊娠期（孕期发生率升高10倍）','糖尿病/血糖控制不佳者','反复使用抗生素者','免疫抑制人群','频繁阴道冲洗/使用护理液者'],
+      symptoms:['外阴及阴道剧烈瘙痒（最具特征）、烧灼感','白带呈豆腐渣样/凝乳状/乳酪样块状（特征性）','外阴红肿、抓痕，排尿痛（尿液刺激外阴）、性交痛','常与月经周期相关，月经前加重','部分症状不典型：仅表现为白带增多、性交不适'],
+      redFlags:['伴下腹疼痛、发热、性交痛加重（盆腔炎性疾病排查）','妊娠期发病（需安全用药，防止早产/垂直传播）','一年内发作≥4次（复发性RVVC，需排查糖尿病/免疫抑制并强化治疗）','溃疡/化脓/异味明显（排除细菌/滴虫混合感染）','绝经后出血或异常带血（妇科肿瘤排查，转诊）'],
+      course:'单纯性VVC规范抗真菌治疗1周内症状缓解、疗程结束后1-2周复查转为阴性率约80-90%。若诱因未去除（血糖未控、继续抗生素治疗、继续冲洗），则易复发；复发者需排除糖尿病、HIV等基础病并给巩固疗程。',
+      careAndTreatments:['规范抗真菌：阴道局部栓剂（克霉唑、咪康唑、制霉菌素）或口服氟康唑（单剂或短程，孕期禁口服、仅局部）','控制诱因：纠正血糖、避免不必要的广谱抗生素、停用阴道冲洗','局部护理：温水清洗外阴即可，每日更换棉质透气内裤、阳光晾晒','治疗期间避免性生活或使用避孕套（部分栓剂中的油性基质会损伤乳胶避孕套）','单纯性VVC：局部用药疗程3-7天（乳膏/栓剂）或单次口服；复发性VVC需巩固治疗（初始+每月维持）','性伴侣通常无需治疗，除非反复龟头炎；反复发作需筛查血糖/阴道菌群/耐药'],
+      prevention:['不盲目阴道冲洗/使用护理液（破坏乳杆菌屏障）','抗生素使用期间若需预防可咨询医生，同时监测','糖尿病者控制血糖；肥胖者减重','穿棉质透气内裤、避免久坐潮湿环境（泳衣/运动后及时更换）','每天温水清洗外阴（勿灌洗阴道内）'],
+      myths:['误区：得阴道炎是"私生活不洁"。事实：假丝酵母菌是自身定植真菌，抗生素、糖尿病、怀孕、免疫力波动才是常见诱因，与道德无关。','误区：用高锰酸钾/洗液每天灌洗能根治。事实：过度灌洗杀灭保护性乳杆菌、破坏弱酸环境，反而导致反复感染。','误区：症状一停就停药。事实：症状缓解后未完成疗程是复发的重要原因，应完成规定疗程并复查。'], medications:'局部抗真菌（通用名：克霉唑阴道片/软膏、咪康唑栓、制霉菌素阴道泡腾片）；口服抗真菌（通用名：氟康唑、伊曲康唑——复发或重症时，孕妇禁用口服）。' },
+    { id:'uti', category:'reproductive', categoryName:'妇科/男科', title:'尿路感染', seeDept:'泌尿外科 / 肾内科（伴高热腰痛急诊）',
+      desc:'病原微生物侵入尿路（膀胱、输尿管、肾）引发的炎症，女性高发（尿道短且邻近肛门）；单纯性下尿路感染（膀胱炎）最常见。', source:'MSD诊疗手册 / UpToDate',
+      etiology:['病原体：大肠埃希菌（占80%以上）、腐生葡萄球菌、变形杆菌、肠球菌','女性高发机制：尿道短（约4cm）、邻近肛门/阴道、性活动（"蜜月性膀胱炎"）、避孕隔膜/杀精剂','诱因：饮水少憋尿、导尿/留置尿管、尿路结石、前列腺增生（男性）、糖尿病、绝经后萎缩','上行路径：膀胱→输尿管→肾盂（上尿路感染更危险）'],
+      highRisk:['20-40岁性活跃期女性（尤其蜜月期、新性伴侣）','绝经后妇女（雌激素下降尿路上皮萎缩）、孕妇','前列腺增生/尿路梗阻男性、结石患者','糖尿病（尿糖高利于细菌）、留置导管者','经常憋尿/饮水少的人群'],
+      symptoms:['膀胱刺激征：尿频、尿急、尿痛（排尿灼烧感）——最典型','下腹/耻骨上坠胀不适、尿不尽感','尿液浑浊/有异味，可伴肉眼血尿','单纯性膀胱炎多无发热','上尿路感染（肾盂肾炎）：高热寒战、腰痛（肋脊角叩痛）、恶心呕吐——属复杂性UTI'],
+      redFlags:['高热(>38℃）寒战、腰痛（肾盂肾炎，需抗生素治疗不要延误）','妊娠期UTI（即使无症状也应治疗——可致早产）','男性UTI（少见，单次发作即应评估前列腺/结构）','儿童/老年人精神状态改变（老年人UTI可仅表现为意识模糊/跌倒——易漏诊）','肉眼血尿持续、梗阻症状（结石/肿瘤排查）','免疫抑制者/肾功能不全者的发热性UTI（急诊）'],
+      course:'单纯性女性膀胱炎经3天短程抗生素治疗，多数2-3天症状缓解、治愈率90%以上；若3天无好转需尿培养换药。反复发作（每年≥3次）者可行预防性策略（性行为后抗生素/低剂量长程）、生活方式干预。多数患者治疗后需复查尿常规确认治愈。',
+      careAndTreatments:['关键抗感染：在医生指导下使用抗生素并完成疗程（常用磷霉素、呋喃妥因、复方磺胺、头孢类；复杂性感染用喹诺酮等，需药敏调整）','多饮水（每日>2000ml）多排尿，起"冲洗"作用；勿憋尿','性交后排空膀胱、注意会阴清洁、擦拭从前向后','对症：尿痛明显可用碳酸氢钠碱化尿液；痉挛疼痛用解痉药','肾盂肾炎：可能需静脉抗生素/住院，务必完成全程治疗防止慢性化','停药1周后复查尿常规/尿培养确认治愈'],
+      prevention:['每日足量饮水（尿色清亮为达标标志）、规律排尿不憋尿','性生活相关清洁：性交前后排尿、会阴清洗（勿灌洗）','避免频繁使用杀精剂/避孕隔膜（多发作者考虑更换避孕方式）','绝经后反复发作者：局部雌激素软膏（医生处方）','糖尿病患者控糖；前列腺增生及时治疗'],
+      myths:['误区：尿路感染靠蔓越莓汁就能治好。事实：蔓越莓中的原花青素对反复发作有轻微预防作用，但绝不能替代抗生素治疗已发生的感染。','误区：尿路感染要多喝白酒杀菌。事实：酒精刺激尿路黏膜、加重炎症；且部分抗生素（甲硝唑、头孢类）与酒精有双硫仑反应。','误区：症状好转就自行停药。事实：疗程不足是复发和慢性化的元凶，须完成疗程并复查。'], medications:'一线抗生素（通用名：磷霉素氨丁三醇散、呋喃妥因、头孢克肟）；复杂性/肾盂肾炎（通用名：左氧氟沙星，需处方）；碱化尿液（通用名：碳酸氢钠片）。' },
+    { id:'bph', category:'reproductive', categoryName:'妇科/男科', title:'良性前列腺增生 (BPH)', seeDept:'泌尿外科',
+      desc:'中老年男性前列腺移行带组织的良性增生，压迫尿道导致进行性加重的下尿路症状（LUTS），是50岁以上男性排尿困难的最常见原因。', source:'辉瑞泌尿指南 / MSD手册',
+      etiology:['老龄+雄激素（双氢睾酮DHT）持续作用是必要条件——青春期前失去雄激素者不发病','前列腺移行带上皮和间质细胞增生导致腺体增大（围绕尿道的腺体受压）','α1肾上腺素能张力增高→膀胱颈/前列腺平滑肌收缩（动态梗阻因素，可药物松弛）','继发改变：膀胱逼尿肌代偿肥厚→小梁小房形成→不稳定收缩→残余尿增多'],
+      highRisk:['年龄：50岁以上约半数男性有病理性增生、60岁以上75%、80岁以上90%','家族史（父亲兄弟患病者风险升高）、肥胖/代谢综合征、糖尿病','久坐、酗酒、缺乏运动人群'],
+      symptoms:['梗阻症状（排尿期）：尿等待/尿迟疑、尿线细无力、尿流中断、终末滴沥、排尿时间延长','刺激症状（储尿期）：尿频（尤其夜尿≥2次）、尿急、急迫性尿失禁','并发症表现：反复尿路感染、膀胱结石、血尿、充盈性尿失禁','长期梗阻未治疗：双侧输尿管扩张、肾积水、肾功能损害'],
+      redFlags:['急性尿潴留（突然完全不能排尿、下腹胀痛难忍）——急诊导尿','反复肉眼血尿（需排除前列腺癌/结石/膀胱肿瘤）','排尿困难合并下肢水肿/肌酐持续升高（肾后性肾功能不全）','PSA显著升高、前列腺硬结（前列腺癌排查）','反复发热性尿路感染/膀胱结石/肾积水'],
+      course:'慢性进行性。轻中度（IPSS 8-19分）药物控制多可长期维持；重度或药物无效、反复尿潴留/反复感染/膀胱结石/肾积水者，手术（TURP或激光）可从根本上解除梗阻。术后多数症状显著改善，少数可有逆行射精或暂时性尿失禁（术前应知情）。',
+      careAndTreatments:['药物治疗一线：α1受体阻滞剂（坦索罗辛）——松弛膀胱颈/前列腺平滑肌，数天起效（注意体位性低血压，起效期起床放缓防跌倒）','5α-还原酶抑制剂（非那雄胺）——使腺体缩小，需6-12个月显效，需长期服用；小概率影响性功能和乳房增大','中重度、前列腺较大者常两药联合','微创/手术：TURP、激光剜除/汽化、前列腺支架等','生活方式：睡前2小时限水减夜尿、戒酒及咖啡、避免久坐憋尿、受凉和含抗组胺成分的感冒药可诱发急性潴留需警惕、保持大便通畅','不盲目使用成分不明的前列腺保健品'],
+      prevention:['50岁起年度体检：PSA + 泌尿系超声 + 直肠指检（DRE）','控制代谢综合征（肥胖/糖尿病/高血压）','规律作息、适度运动（快走/深蹲改善盆底血供）','关注尿流——尿线变细是最早信号，早诊早治避免尿潴留'],
+      myths:['误区：前列腺增生会癌变，越早切越好。事实：BPH是良性病变，与前列腺癌是不同疾病（发病区域不同），不增加癌变率；手术决策基于梗阻程度而非防癌。','误区：前列腺问题就是肾虚，要补肾。事实：BPH是解剖性腺体增生，补肾保健品无任何逆转增生证据，成分不明还可能加重排尿梗阻。','误区：年纪大了排尿困难正常，不用看。事实：长期梗阻可损害肾功能，且部分"前列腺症状"实为前列腺癌、尿道狭窄或神经源性膀胱，必须排查。'], medications:'α1受体阻滞剂（通用名：坦索罗辛、多沙唑嗪）；5α-还原酶抑制剂（通用名：非那雄胺、度他雄胺）；M受体拮抗剂/β3激动剂（针对储尿症状：索利那新、米拉贝隆）。' },
+];
+
+// === 2. MYTHS DATABASE (12 myths) ===
+const mythsDatabase = [
+    { title:'发烧时赶紧"捂厚被子发汗"退烧', fact:'极度危险！', icon:'temperature-high', detail:'发热是体温调定点上移的过程，捂厚被子会导致热量无法散发，使体温飙升至40以上。尤其对幼儿而言，捂汗极易诱发高热惊厥乃至极高死亡率的"捂热综合征"。正确做法是解开衣物散热，体温高且不适时使用对乙酰氨基酚或布洛芬。' },
+    { title:'用医用酒精或白酒擦拭身体给发烧患者降温', fact:'严禁用于儿童！', icon:'wine-bottle', detail:'酒精蒸发虽然能暂时带走热量，但酒精极易透过娇嫩的皮肤吸收入血，导致急性酒精中毒、脑病甚至呼吸衰竭。物理降温仅推荐用温水擦拭，且核心应以药物退热为主。' },
+    { title:'生病或骨折后多喝"浓骨头汤"可以快速补钙', fact:'补钙微乎其微，反而增脂升尿酸', icon:'bone', detail:'骨头中的钙呈极难溶于水的磷酸钙。检测表明，100ml骨头汤中的钙仅约1-2毫克（而100ml牛奶含钙超100毫克）。骨头汤呈乳白色是因为脂肪乳化，长期大量喝骨头汤极易导致高脂血症和痛风发作。' },
+    { title:'急性胃肠炎拉肚子，吃几瓣大蒜或喝高度酒"杀菌"', fact:'雪上加霜', icon:'virus', detail:'大蒜中的大蒜素和酒精具有强烈的化学刺激性。急性胃肠炎时胃肠黏膜充血水肿，食用大蒜和酒精会造成黏膜二次损伤，加重腹痛、呕吐与腹泻。急性期首选补充口服补液盐防止脱水。' },
+    { title:'红糖水能补血治贫血', fact:'补铁效率极低', icon:'tint', detail:'红糖的主要成分是蔗糖（>90%），每100克红糖含铁仅约2-4毫克且为非血红素铁（吸收率<5%）。缺铁性贫血应摄入血红素铁（红肉、动物肝脏、血制品）并在医生指导下补充铁剂，而非靠红糖水。' },
+    { title:'高血压平时没感觉就不需要吃药，吃药会有"依赖性"', fact:'无感不等于无害！降压药无成瘾性', icon:'heart-pulse', detail:'高血压被称为"隐形杀手"，绝大多数靶器官损害（心肌肥厚、肾动脉硬化、脑血管病变）都在无症状中悄悄发生。降压药是帮助血管恢复正常压力的工具，不具备成瘾性，擅自停药极易导致血压反弹诱发脑出血。' },
+    { title:'感冒就要吃抗生素（阿莫西林、头孢）消炎', fact:'抗生素对病毒无效', icon:'pills', detail:'90%以上的感冒由病毒引起，抗生素只对细菌有效。滥用抗生素不仅不能缩短感冒病程，还会破坏肠道正常菌群、导致耐药菌株产生。仅在明确细菌感染（如化脓性扁桃体炎、细菌性鼻窦炎）时才需使用。' },
+    { title:'带状疱疹在腰上缠绕一圈就会死', fact:'纯属无稽之谈', icon:'shield-virus', detail:'水痘-带状疱疹病毒沿单侧感觉神经节分布，极少跨越身体中线"缠绕一圈"。这种说法毫无解剖学和病理学依据。真正需要警惕的是面部（尤其眼部）带状疱疹和后遗神经痛。' },
+    { title:'无糖食品可以放心敞开吃（糖尿病患者）', fact:'无糖不等于无碳水', icon:'cookie-bite', detail:'无糖食品仅不含蔗糖，但其主要成分仍是淀粉（面粉、米粉等碳水化合物），消化后同样转化为葡萄糖升高血糖。糖尿病患者应看食物的总碳水化合物含量和血糖生成指数（GI），而非仅看是否含蔗糖。' },
+    { title:'痛风发作时赶紧吃降尿酸药（非布司他/别嘌醇）', fact:'急性期用药反而加重病情！', icon:'hand-fist', detail:'痛风急性发作时，骤然降低血尿酸会导致沉积的尿酸盐结晶溶解释放，引发更剧烈的炎症（"溶晶痛"）。急性期应使用抗炎止痛药（非甾体抗炎药或秋水仙碱），降尿酸药应在发作完全缓解后2-4周才开始或继续使用。' },
+    { title:'骨头汤/猪蹄汤可以"补胶原蛋白"养颜', fact:'吃进去的胶原蛋白会被分解', icon:'hand-holding-heart', detail:'胶原蛋白是大分子蛋白质，口服后会在胃肠道被消化分解为氨基酸和小肽，不会直接"定向"补充到皮肤。身体会根据需要重新合成各类蛋白质。均衡蛋白质摄入和维生素C才是胶原蛋白合成的关键。' },
+    { title:'吃核桃能"补脑"，越吃越聪明', fact:'核桃形似大脑 ≠ 补脑', icon:'brain', category:'brain', detail:'核桃确实含Omega-3（ALA）、磷脂和抗氧化物质，对心血管健康有益，但"形似补形"毫无科学依据。且核桃约60%是脂肪，热量很高，每天超过一小把（约30g）反而增加肥胖风险。均衡饮食才是大脑最好的"营养品"。' },
+    { title:'吃DHA/鱼油能让孩子更聪明、成绩更好', fact:'对智力的作用证据不足', icon:'fish', category:'brain', detail:'DHA对胎儿和婴幼儿的视网膜与神经系统发育有明确作用（这是"基础发育"而非"变聪明"）。多项大型随机对照研究显示：对正常足月儿额外补充DHA，并不能提高智商和学业成绩。补剂应在医生指导下给确实摄入不足的人群，而非人人吃。' },
+    { title:'"开发右脑"/全脑培训能让孩子变天才', fact:'左右脑分区论是误读', icon:'hand-sparkles', category:'brain', detail:'现代神经科学早已证明：左右大脑通过胼胝体协同工作，不存在"右脑负责创造、左脑负责逻辑"的截然分工，更不存在"只用了10%大脑"的说法。这类高价培训班利用家长焦虑牟利，训练效果无法被任何客观测试证实。' },
+    { title:'定期去医院输液"通血管"，能预防脑梗和老年痴呆', fact:'危险且无效的"养生"', icon:'droplet', category:'brain', detail:'这是危害最大的"养生偏方"之一。已形成的动脉斑块和血栓不可能被输液"冲走"；输液无法改善血管弹性、更不能预防痴呆。而静脉输液本身有过敏反应、感染、心脏负荷增加等风险，对老年人尤其危险。预防心脑血管事件的正确做法是：控制三高、戒烟、规律运动、遵医嘱服药。' },
+    { title:'喝醋/醋泡食物能"软化血管"、降血脂', fact:'醋进不了血管，更不软化', icon:'wine-bottle', category:'wellness', detail:'醋的主要成分是乙酸，喝下后在胃肠道就被消化代谢，"软化血管"的物质基础不存在。相反，空腹大量喝醋会刺激胃肠黏膜，诱发或加重胃炎、溃疡。降压降脂没有捷径，控制饮食、运动和规范用药才是正解。' },
+    { title:'每天适量喝红酒能软化血管、养生防病', fact:'酒精是1类致癌物', icon:'wine-glass', category:'wellness', detail:'世界卫生组织将酒精列为一类致癌物——任何剂量的酒精都对健康有风险，所谓"红酒软化血管"的早期观察性研究已被更高质量证据推翻。饮酒不存在"安全剂量"，不喝最好。"适量饮酒养生"是流传最广的误导。' },
+    { title:'每天必须喝满八杯水，喝得越多越排毒', fact:'过量饮水可致"水中毒"', icon:'glass-water', category:'wellness', detail:'"八杯水"没有科学出处。健康成年人每日饮水约1500-1700ml（含汤饮），因人、因活动量而异。短时间大量饮水（如几小时内>4-5升）会导致稀释性低钠血症（水中毒），出现头痛、呕吐、抽搐，严重可致命。心肾功能不全者更需遵医嘱限水。尿液呈淡黄色即说明水分合适。' },
+    { title:'"春捂秋冻"——春天拼命捂、秋天故意挨冻', fact:'穿多少应由温度和体感决定', icon:'cloud-sun', category:'wellness', detail:'"春捂秋冻"这句老话被极端化后反而有害：春天穿得过多捂出大汗，反而易受凉感冒；秋天刻意挨冻则可能诱发呼吸道和心血管问题。科学做法是根据气温变化及时增减衣物（洋葱式穿衣），老人儿童以手脚温暖、后背无汗为宜。' },
+    { title:'揉腹、拍胆经、敲打经络能"排毒"养生', fact:'"排毒"没有解剖生理基础', icon:'hand-dots', category:'wellness', detail:'现代医学没有"毒素经肠道/经络蓄积需要拍打排出"这个概念——肝、肾本身就是人体的解毒排毒器官。揉腹作为腹部按摩无多大害处，但把它神化为"排毒养生长寿术"则是夸大；暴力拍打甚至可能造成软组织损伤。' },
+    { title:'清肠排"宿便"、喝排毒茶能养颜祛斑', fact:'宿便是营销概念，泻药有害', icon:'poo', category:'wellness', detail:'"宿便"是保健品营销造出来的概念——食物残渣在结肠停留数日属正常过程，不存在"附着的毒素让人长斑"。长期喝含蒽醌类（大黄、番泻叶、决明子等）的"排毒茶"，会导致结肠黑变病和顽固性便秘，停药后排便更困难。通便靠的是膳食纤维、饮水和运动。' },
+    { title:'酸性体质容易得病，吃碱性食物能抗癌', fact:'"酸碱体质"是伪科学骗局', icon:'flask', category:'wellness', detail:'人体血液pH被精密调节在7.35-7.45之间，吃几斤碱性食物或喝"碱性水"都不可能改变。发明"酸碱体质"理论的美国"神医"已被法庭定罪赔偿。所谓"酸碱体质自测"（喝醋、试纸）全是无科学依据的表演。' },
+    { title:'三七粉、纳豆激酶、银杏叶保健品能"溶血栓"防中风', fact:'保健品溶不掉血栓，还有出血风险', icon:'capsules', category:'wellness', detail:'血栓（已形成的血凝块）需要抗凝/溶栓药物在医生严密监测下处理。三七粉、纳豆激酶、银杏叶等保健品均无可靠循证证据能溶解血栓。自行服用还会干扰凝血功能：手术前后、与阿司匹林/华法林同服时，可能增加消化道甚至脑出血风险。防血栓靠降压降脂、戒烟、规律运动。' },
+    { title:'吃冬虫夏草、燕窝、灵芝孢子粉能抗癌', fact:'无可靠抗癌证据，还有重金属风险', icon:'seedling', category:'wellness', detail:'这些传统"名贵滋补品"迄今没有任何高质量临床试验证明其抗癌作用。相反，部分中药材存在重金属（砷、汞、铅）超标、掺假等问题，名贵价格买来的往往是心理安慰。肿瘤治疗必须依靠规范医学手段，花光积蓄吃滋补品只会延误治疗。' },
+    { title:'拔火罐罐印越深"湿气"越重，拔罐能排毒祛湿', fact:'罐印颜色反映的是负压损伤', icon:'notes-medical', category:'wellness', detail:'罐印颜色深浅取决于负压大小、留罐时间、皮肤薄厚和个人毛细血管脆性，与"湿气""毒素"毫无关系。拔罐的短暂感觉改善主要来自局部刺激和心理效应。操作不当还会造成皮肤烫伤、水疱、感染——糖尿病患者尤其风险高。' },
+    { title:'睡觉时手机放床头有辐射，需要用防辐射植物/仙人掌', fact:'手机辐射为非电离辐射', icon:'tower-broadcast', category:'wellness', detail:'手机产生的是非电离电磁辐射（频率远低于可见光），目前科学证据未显示日常强度下对人体有害，其"热效应"微乎其微，没有任何植物能"吸收辐射"。真正该做的健康习惯是：睡前少刷手机（蓝光和内容影响睡眠质量）、不在充电时长时间接打电话。' },
+    { title:'打了疫苗就不会得该病了', fact:'疫苗大幅降低风险但非100%', icon:'syringe', detail:'任何疫苗的保护率都不是100%。接种后仍有个体可能感染（突破性感染），但通常症状更轻、并发症更少。疫苗的核心价值在于降低重症率和传播率，而非绝对杜绝感染。完成全程接种和加强针至关重要。' }
+];
+// 分组归类（保留原有条目的归属）
+mythsDatabase.forEach(m => {
+    if (m.category) return;
+    if (/疫苗|抗生素|降压药|高血压|血压|无糖|痛风|止痛|激素/.test(m.title)) m.category = 'disease';
+    else if (/骨头汤|胶原|红糖|补钙/.test(m.title)) m.category = 'wellness';
+    else m.category = 'tradition';
+});
+const mythGroups = [
+    { id:'brain', name:'健脑与"通血管"伪科学', icon:'brain' },
+    { id:'wellness', name:'养生与排毒伪科学', icon:'spa' },
+    { id:'tradition', name:'传统观念与偏方误区', icon:'book-skull' },
+    { id:'disease', name:'疾病与用药认知误区', icon:'user-doctor' }
+];
+
+// === 3. FIRST AID DATABASE (8 guides) ===
+const firstAidDatabase = [
+    { id:'cpr', title:'心肺复苏 (CPR)', icon:'heart-pulse', color:'medicred', urgency:'黄金4分钟', intro:'当有人突然倒地、呼之不应且无正常呼吸时，立即开始心肺复苏。时间就是生命。', steps:[
+        { title:'评估安全', desc:'确保现场环境安全，拍打双肩呼叫患者，检查是否有反应。' },
+        { title:'呼救拨打120', desc:'大声呼喊旁人帮忙拨打120并寻找AED（自动体外除颤器）。如果独自一人，先用手机拨打120开启免提，同时开始按压。' },
+        { title:'检查呼吸', desc:'观察胸腹部5-10秒是否有规律呼吸。如无呼吸或仅有濒死叹息样呼吸，立即开始CPR。' },
+        { title:'胸外按压', desc:'双手交叠掌根置于两乳头连线中点（胸骨下半部），双臂伸直垂直向下按压。按压深度5-6cm，频率100-120次/分钟。每次按压后让胸廓完全回弹。' },
+        { title:'人工呼吸（可选）', desc:'如受过训练：30次按压后给2次人工呼吸（捏鼻吹气，每次1秒，见胸廓起伏）。如未受过训练或不愿做人工呼吸，可仅做持续胸外按压（单纯按压CPR）。' },
+        { title:'使用AED', desc:'AED到达后立即开机，按语音提示贴电极片，按提示进行电击。电击后立即继续胸外按压，不要等待。' },
+        { title:'持续至专业人员到达', desc:'不间断地进行CPR和AED电击，直到患者恢复意识正常呼吸或120急救人员接手。' }
+    ], caution:'按压位置错误可能导致肋骨骨折或内脏损伤，但宁可按压位置稍有偏差也不能停止。肋骨骨折不是停止CPR的理由。' },
+    { id:'heimlich', title:'海姆立克急救法 (气道异物梗阻)', icon:'lungs', color:'ambermed', urgency:'立即施救', intro:'当有人双手掐住脖子、无法说话、无法咳嗽、面色青紫时，极可能是气道异物梗阻，需立即施救。', steps:[
+        { title:'判断梗阻', desc:'询问"你是不是呛住了？"如能点头但无法发声说话，确认气道完全梗阻，立即施救。' },
+        { title:'成人/儿童(>1岁) 海姆立克法', desc:'站在患者身后，双臂环绕其腰部。一手握拳，拳眼（拇指侧）放在肚脐上方两指处。另一手包住拳头，向内上方快速用力冲击腹部5次。' },
+        { title:'重复冲击', desc:'持续进行腹部冲击，每次用力快速向内上方冲击，直到异物排出或患者失去意识。' },
+        { title:'婴儿(<1岁) 拍背压胸法', desc:'将婴儿面朝下趴在前臂上，头部低于胸部，用手掌根部在背部两肩胛骨之间拍击5次。翻转婴儿面朝上，用两指在胸骨下半部快速按压5次。交替进行直至异物排出。' },
+        { title:'患者失去意识', desc:'立即小心放平患者，开始CPR（先检查口腔是否有可见异物可取出）。每30次按压后检查口腔。拨打120。' }
+    ], caution:'不要盲目用手指在口腔内掏取，可能将异物推更深。仅在肉眼可见且容易取出时才取出。婴儿切忌悬空倒拎拍打。' },
+    { id:'burn', title:'烧烫伤急救', icon:'fire', color:'ambermed', urgency:'冲水脱泡盖送', intro:'烧烫伤急救五字诀：冲、脱、泡、盖、送。前两步最为关键。', steps:[
+        { title:'冲 - 冷水冲洗', desc:'立即用流动冷水（15-25度）冲洗烧伤部位至少15-20分钟，可大幅降低深度烧伤风险和疼痛。不要用冰水或冰块（可致冻伤）。' },
+        { title:'脱 - 去除衣物', desc:'在冲洗同时小心剪开/脱去烧伤部位衣物。如衣物粘连皮肤，不可强行撕扯，剪除周围衣物即可。' },
+        { title:'泡 - 冷水浸泡', desc:'继续用冷水浸泡烧伤部位10-30分钟进一步降温止痛。' },
+        { title:'盖 - 干净覆盖', desc:'用干净纱布或保鲜膜轻轻覆盖创面，防止感染。切勿涂抹牙膏、酱油、面粉、芦荟等任何民间偏方！' },
+        { title:'送 - 及时就医', desc:'面积大于手掌、面部/会阴/关节处烧伤、化学烧伤、电击伤或III度烧伤（皮肤发白/焦黑、无痛）立即就医。' }
+    ], caution:'严禁涂抹牙膏、酱油、碱面、面粉、蛋清等任何民间物品在创面上！这些不仅无益反而增加感染风险并影响医生判断深度。水疱不要自行挑破。' },
+    { id:'bleeding', title:'外伤出血止血', icon:'droplet', color:'medicred', urgency:'按压止血', intro:'正确加压止血是外伤急救的核心。大多数体表出血可通过直接压迫止血。', steps:[
+        { title:'直接加压', desc:'用干净纱布或布料直接覆盖在出血伤口上，持续用力按压至少10-15分钟，期间不要松开查看。' },
+        { title:'抬高伤肢', desc:'如四肢出血且无骨折，将受伤部位抬高至高于心脏水平，利用重力减少出血。' },
+        { title:'加压包扎', desc:'出血减缓后用绷带在敷料外继续加压包扎固定。如血液浸透敷料，不要取下原敷料，在其上追加新敷料继续加压。' },
+        { title:'止血带（仅限紧急）', desc:'仅当四肢大动脉出血加压无效且危及生命时使用。记录上止血带的时间，每隔1小时松开一次（每次松15-30秒）。尽快送医。' },
+        { title:'立即就医', desc:'深部伤口、大面积伤口、面部伤口、疑似伤及大血管或肌腱、动物咬伤需立即就医。' }
+    ], caution:'不要用纸巾止血（纤维脱落易残留伤口内）。伤口内如有异物（如玻璃、刀片）不要拔出，在异物周围加压包扎后送医。' },
+    { id:'heatstroke', title:'中暑急救', icon:'temperature-high', color:'ambermed', urgency:'迅速降温', intro:'高温环境下出现头晕、恶心、体温飙升、意识模糊时，可能已发展为热射病（最严重中暑），致死率高。', steps:[
+        { title:'转移阴凉处', desc:'迅速将患者移至阴凉通风处或有空调的室内，平卧抬高双腿。' },
+        { title:'散热降温', desc:'解开或脱去多余衣物。用冷水擦拭全身，或在颈部、腋下、腹股沟处放置冰袋/冷毛巾。有条件可用冷水浸泡。' },
+        { title:'补充水分', desc:'如患者意识清醒可少量多次饮淡盐水或运动饮料。意识不清时切勿强行灌水（窒息风险）。' },
+        { title:'监测体温', desc:'力争在30分钟内将核心体温降至39以下。' },
+        { title:'立即就医', desc:'出现高热(>40)、意识障碍、抽搐或昏迷即为热射病，致死率超50%，必须立即拨打120。' }
+    ], caution:'不要给意识不清的患者喂水。不要使用退烧药（对乙酰氨基酚/布洛芬）——中暑的体温升高机制与感染发热不同，退烧药无效且可能加重肝损伤。' },
+    { id:'fracture', title:'骨折与扭伤急救', icon:'bone', color:'ambermed', urgency:'固定勿动', intro:'怀疑骨折时，核心原则是固定制动，避免二次损伤，切勿强行复位。', steps:[
+        { title:'制动固定', desc:'不要尝试移动受伤部位或强行复位。就地取材（木板、杂志、雨伞、硬纸板）固定受伤部位上下两个关节。' },
+        { title:'冷敷消肿', desc:'用冰袋或冷毛巾冷敷受伤部位（隔一层布防冻伤），每次15-20分钟，可减轻肿胀和疼痛。' },
+        { title:'抬高患肢', desc:'如为四肢骨折/扭伤且无禁忌，抬高患肢高于心脏水平以减轻肿胀。' },
+        { title:'检查远端血运', desc:'检查固定后手指/脚趾的颜色、温度和感觉是否正常。如出现苍白、发紫、麻木或冰凉，说明固定过紧需松开重固定。' },
+        { title:'及时送医', desc:'所有疑似骨折均需就医行X线检查。颈椎/脊柱/骨盆骨折需保持原地不动，等待专业急救人员搬运。' }
+    ], caution:'骨折断端穿出皮肤（开放性骨折）不要推回体内！用干净布料覆盖伤口加压止血。严禁暴力牵引或"正骨复位"——可能损伤血管神经。' },
+    { id:'poisoning', title:'中毒急救', icon:'skull-crossbones', color:'medicred', urgency:'拨打120', intro:'误食药物、化学品或农药中毒时，正确处置极为关键。', steps:[
+        { title:'立即拨打120', desc:'第一时间拨打120，说明中毒物质种类、时间和量。保留中毒物包装给医生参考。' },
+        { title:'经口中毒 - 不要盲目催吐', desc:'强酸、强碱、石油类产品（煤油、汽油）中毒严禁催吐（会二次灼伤食道或吸入肺内）。清醒患者可少量饮水稀释。' },
+        { title:'经口中毒 - 可催吐的情况', desc:'仅在意识清醒、误食非腐蚀性物质（如某些药物过量）时，可在专业人员指导下催吐。不确定时不要催吐。' },
+        { title:'吸入中毒', desc:'立即将患者移至空气新鲜处，解开衣领保持呼吸道通畅。' },
+        { title:'皮肤接触中毒', desc:'立即脱去污染衣物，用大量清水冲洗接触部位至少15分钟。' },
+        { title:'保留证据', desc:'保留呕吐物、剩余药物或化学品包装，供医院检测使用。' }
+    ], caution:'不要给昏迷患者催吐或喂任何东西（窒息风险）。不要使用"万能解毒剂"或民间偏方（如大量牛奶/蛋清），可能适得其反。' },
+    { id:'nosebleed', title:'鼻出血急救', icon:'head-side-cough', color:'tealmed', urgency:'低头捏鼻', intro:'鼻出血（鼻衄）时正确的姿势和按压方法至关重要。', steps:[
+        { title:'正确体位', desc:'坐位，身体微微前倾，低头（不要仰头！仰头会使血液流入咽喉引起呛咳或恶心呕吐）。' },
+        { title:'捏压鼻翼', desc:'用拇指和食指捏住鼻翼（鼻头两侧软骨部分），用口呼吸。持续捏压10-15分钟不松开。' },
+        { title:'冷敷后颈/前额', desc:'用冷毛巾或冰袋敷于后颈部或前额，促使血管收缩减少出血。' },
+        { title:'出血停止后', desc:'2小时内不要擤鼻涕、挖鼻孔或剧烈运动，防止再次出血。' },
+        { title:'以下情况立即就医', desc:'按压20分钟仍不止血；出血量大（填满口腔）；伴有高血压难以控制；频繁反复鼻出血；服用抗凝药期间。' }
+    ], caution:'不要仰头不要往鼻子里塞卫生纸团（粗糙纸面会摩擦损伤黏膜加重出血且取出时可能撕裂血痂）。不要用举手臂、扎手指等无循证依据的偏方。' }
+];
+
+// === 4. MEDICATION GUIDE DATABASE (10 categories) ===
+const medGuideDatabase = [
+    { category:'解热镇痛药', icon:'temperature-three-quarters', color:'medicred', meds:[
+        { generic:'对乙酰氨基酚 (Acetaminophen)', indications:'退热、轻中度疼痛（头痛、牙痛、肌肉痛）', dose:'成人每次500mg，间隔4-6h，每日最大4g。儿童10-15mg/kg/次', caution:'过量可致严重肝损伤。不可与复方感冒药叠加使用（多含对乙酰氨基酚）。' },
+        { generic:'布洛芬 (Ibuprofen)', indications:'退热、轻中度疼痛、炎症性疼痛', dose:'成人每次200-400mg，间隔6-8h，每日最大1.2g。儿童5-10mg/kg/次', caution:'胃肠刺激，建议饭后服用。消化道溃疡、肾功能不全者慎用。' }
+    ]},
+    { category:'抗组胺药 (抗过敏)', icon:'allergies', color:'tealmed', meds:[
+        { generic:'氯雷他定 (Loratadine)', indications:'过敏性鼻炎、荨麻疹等过敏性疾病', dose:'成人及12岁以上每次10mg，每日1次', caution:'二代抗组胺药，嗜睡少。2-12岁儿童需减量。' },
+        { generic:'西替利嗪 (Cetirizine)', indications:'过敏性鼻炎、荨麻疹、皮肤过敏', dose:'成人每次10mg，每日1次。6-12岁每次5mg', caution:'少数人有轻度嗜睡。肾功能不全需减量。' }
+    ]},
+    { category:'抑酸/抗酸药', icon:'prescription-bottle', color:'clinical', meds:[
+        { generic:'奥美拉唑 (Omeprazole)', indications:'胃食管反流、消化性溃疡、根除幽门螺杆菌', dose:'每次20mg，每日1次，早餐前30分钟口服', caution:'长期使用可影响骨密度和维生素B12吸收。不建议自行长期服用。' },
+        { generic:'铝碳酸镁 (Hydrotalcite)', indications:'快速缓解反酸、烧心、胃痛', dose:'每次1-2片，餐后1-2小时或症状时嚼服', caution:'起效快但持续时间短，不作为长期治疗药物。' }
+    ]},
+    { category:'止泻/补液药', icon:'toilet-paper', color:'ambermed', meds:[
+        { generic:'口服补液盐III (ORS III)', indications:'急性腹泻脱水的预防和治疗（首选）', dose:'每袋冲温开水250ml，少量多次频饮', caution:'不可用牛奶/果汁冲泡。肾功能不全者慎用。按需补充，不可限量。' },
+        { generic:'蒙脱石散 (Smectite)', indications:'急慢性腹泻的辅助治疗', dose:'成人每次1袋，每日3次。儿童减量', caution:'需空腹服用，与其他药物间隔2小时。可能影响其他药物吸收。' }
+    ]},
+    { category:'降压药', icon:'heart-pulse', color:'medicred', meds:[
+        { generic:'氨氯地平 (Amlodipine)', indications:'原发性及继发性高血压', dose:'起始5mg每日1次，可增至10mg', caution:'可引起下肢轻度水肿、面部潮红。不可与葡萄柚汁同服。' },
+        { generic:'厄贝沙坦 (Irbesartan)', indications:'高血压，尤其合并糖尿病肾病者', dose:'起始150mg每日1次', caution:'妊娠期绝对禁用。双侧肾动脉狭窄者禁用。' }
+    ]},
+    { category:'降糖药', icon:'syringe', color:'tealmed', meds:[
+        { generic:'二甲双胍 (Metformin)', indications:'2型糖尿病一线用药', dose:'起始500mg每日2次随餐服，可增至每日2g', caution:'餐中或餐后服用减少胃肠不适。造影检查前后需暂停。' },
+        { generic:'达格列净 (Dapagliflozin)', indications:'2型糖尿病，可降低心血管事件风险', dose:'10mg每日1次', caution:'增加泌尿生殖系统感染风险，需注意个人卫生。' }
+    ]},
+    { category:'降脂药', icon:'heart', color:'clinical', meds:[
+        { generic:'阿托伐他汀 (Atorvastatin)', indications:'高胆固醇血症、冠心病一级/二级预防', dose:'起始10-20mg每晚1次，可增至40-80mg', caution:'需监测肝酶和肌酸激酶。葡萄柚汁影响代谢。' },
+        { generic:'非诺贝特 (Fenofibrate)', indications:'高甘油三酯血症', dose:'每次200mg每日1次', caution:'与他汀联用需密切监测肌肉不良反应。' }
+    ]},
+    { category:'外用皮肤药', icon:'hand-dots', color:'ambermed', meds:[
+        { generic:'氢化可的松乳膏 (Hydrocortisone)', indications:'湿疹、接触性皮炎等非感染性炎症性皮肤病', dose:'薄涂患处每日1-2次', caution:'弱效激素，面部及儿童可短期使用。不可长期连续使用。' },
+        { generic:'炉甘石洗剂 (Calamine Lotion)', indications:'荨麻疹、蚊虫叮咬、带状疱疹局部止痒', dose:'摇匀后外涂患处，每日数次', caution:'皮肤破损处不宜使用。用前摇匀。' }
+    ]},
+    { category:'抗病毒药', icon:'shield-virus', color:'clinical', meds:[
+        { generic:'阿昔洛韦 (Acyclovir)', indications:'单纯疱疹、带状疱疹', dose:'带状疱疹：每次800mg每日5次，疗程7-10天', caution:'发病72小时内使用效果最佳。需充足饮水防肾结晶。' },
+        { generic:'伐昔洛韦 (Valacyclovir)', indications:'带状疱疹、生殖器疱疹', dose:'带状疱疹：每次1000mg每日3次，疗程7天', caution:'为阿昔洛韦前体药，口服生物利用度更高。' }
+    ]},
+    { category:'鼻喷/滴眼药', icon:'eye', color:'tealmed', meds:[
+        { generic:'布地奈德鼻喷剂 (Budesonide Nasal Spray)', indications:'过敏性鼻炎、鼻息肉', dose:'每侧鼻孔1-2喷(64-128g)，每日1次', caution:'鼻喷糖皮质激素，全身吸收极少。起效需数天，不可急停。' },
+        { generic:'左氧氟沙星滴眼液 (Levofloxacin Eye Drops)', indications:'细菌性结膜炎、角膜炎', dose:'每次1-2滴，每日3-5次', caution:'仅限细菌感染。病毒性结膜炎无效。不可长期使用。' }
+    ]}
+];
+
+// === 5. USER PROFILES ===
+const userProfiles = {
+    Self: { name:'本人', vitals:{ bp:{label:'收缩压(mmHg)', data:[118,122,120,119,121], unit:'mmHg'}, temp:{label:'体温()', data:[36.5,36.6,36.8,36.7,36.6], unit:''}, glucose:{label:'空腹血糖(mmol/L)', data:[5.2,5.5,5.1,5.3,5.4], unit:'mmol/L'} } },
+    Senior: { name:'长辈', vitals:{ bp:{label:'收缩压(mmHg)', data:[138,142,139,145,135], unit:'mmHg'}, temp:{label:'体温()', data:[36.3,36.4,36.5,36.3,36.4], unit:''}, glucose:{label:'空腹血糖(mmol/L)', data:[6.8,7.2,6.9,7.5,6.6], unit:'mmol/L'} } },
+    Child: { name:'孩子', vitals:{ bp:{label:'收缩压(mmHg)', data:[95,96,94,97,95], unit:'mmHg'}, temp:{label:'体温()', data:[36.5,36.6,37.1,36.8,36.6], unit:''}, glucose:{label:'空腹血糖(mmol/L)', data:[4.8,4.9,5.0,4.7,4.8], unit:'mmol/L'} } }
+};
+let currentMember = 'Self';
+let currentVitalType = 'bp';
+let chartInstance = null;
+let selectedTriageCategory = '';
+let selectedTriageLabel = '';
+let selectedDuration = '';
+let selectedDrug = '';
+
+// === TAB NAVIGATION ===
+function switchTab(tabId) {
+    document.querySelectorAll('.view-panel').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.nav-tab').forEach(el => { el.classList.remove('text-clinical-600'); el.classList.add('text-slate-400'); });
+    document.getElementById('view-'+tabId).classList.remove('hidden');
+    const activeNav = document.getElementById('nav-'+tabId);
+    activeNav.classList.remove('text-slate-400');
+    activeNav.classList.add('text-clinical-600');
+    if (tabId === 'profile') renderVitalsChart();
+    else if (tabId === 'myths') renderMyths();
+    else if (tabId === 'aid') renderFirstAid();
+    else if (tabId === 'online') renderOnlineRecent();
+    window.scrollTo({top:0, behavior:'smooth'});
+}
+function goToOnline() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (q) document.getElementById('onlineQueryInput').value = q;
+    switchTab('online');
+    setTimeout(() => document.getElementById('onlineQueryInput').focus(), 100);
+}
+
+// === ONLINE QUERY (6 sources) ===
+const onlineRecentCache = [];
+function searchOnline(source) {
+    const q = (document.getElementById('onlineQueryInput') && document.getElementById('onlineQueryInput').value.trim() || document.getElementById('searchInput').value.trim() || '');
+    if (!q) { alert('请先输入要查询的关键词'); return; }
+    saveRecent(q);
+    const encoded = encodeURIComponent(q);
+    const urls = {
+        msd: `https://www.msdmanuals.cn/home/searchresults?query=${encoded}`,
+        who: `https://www.who.int/home/search-results?terms=${encoded}`,
+        uptodate: `https://www.uptodate.cn/contents/search?search=${encoded}`,
+        pubmed: `https://pubmed.ncbi.nlm.nih.gov/?term=${encoded}`,
+        nhs: `https://www.nhs.uk/search/?q=${encoded}`,
+        mayo: `https://www.mayoclinic.org/search/search-results?q=${encoded}`,
+        dxy: `https://dxy.com/search?keyword=${encoded}`,
+        cma: `https://cmhadb.cma-cmc.com.cn/know/v/searchResult/20.html?q=${encoded}`
+    };
+    window.open(urls[source], '_blank');
+}
+function setOnlineQuery(q) {
+    document.getElementById('onlineQueryInput').value = q;
+    searchOnline('msd');
+}
+function saveRecent(q) {
+    const idx = onlineRecentCache.indexOf(q);
+    if (idx > -1) onlineRecentCache.splice(idx, 1);
+    onlineRecentCache.unshift(q);
+    if (onlineRecentCache.length > 8) onlineRecentCache.pop();
+    try { localStorage.setItem('fdAssistantRecent', JSON.stringify(onlineRecentCache)); } catch(e) {}
+    renderOnlineRecent();
+}
+function clearRecent() {
+    onlineRecentCache.length = 0;
+    try { localStorage.removeItem('fdAssistantRecent'); } catch(e) {}
+    renderOnlineRecent();
+}
+function renderOnlineRecent() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('fdAssistantRecent') || '[]');
+        onlineRecentCache.length = 0;
+        saved.forEach(s => onlineRecentCache.push(s));
+    } catch(e) {}
+    const wrap = document.getElementById('onlineRecentWrap');
+    const box = document.getElementById('onlineRecent');
+    if (!box) return;
+    if (onlineRecentCache.length === 0) { wrap.classList.add('hidden'); return; }
+    wrap.classList.remove('hidden');
+    box.innerHTML = onlineRecentCache.map(q =>
+        `<button onclick="setOnlineQuery('${q.replace(/'/g, "\\'")}')" class="text-[10px] bg-slate-100 text-slate-600 px-2 py-1 rounded-lg hover:bg-clinical-50 hover:text-clinical-700 transition active:scale-95">${q}</button>`
+    ).join('');
+}
+function renderOnlineEntry(query) {
+    const container = document.getElementById('diseaseList');
+    const card = document.createElement('div');
+    card.className = "bg-gradient-to-br from-clinical-50 to-tealmed-50 p-3.5 rounded-2xl border border-clinical-200 shadow-sm cursor-pointer active:scale-[0.98] transition";
+    card.onclick = goToOnline;
+    card.innerHTML = `
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-clinical-600 to-tealmed-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-globe"></i></div>
+                <div>
+                    <h4 class="font-bold text-xs text-slate-800">没找到想查的？去在线查询</h4>
+                    <p class="text-[10px] text-slate-500 mt-0.5">${query ? '当前关键词「'+query+'」将自动带入 · ' : ''}默沙东/丁香医生/中华医学会等 8 大权威来源</p>
+                </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-slate-400 text-xs shrink-0"></i>
+        </div>`;
+    container.appendChild(card);
+}
+function renderDiseases(items) {
+    const container = document.getElementById('diseaseList');
+    container.innerHTML = '';
+    const query = document.getElementById('searchInput').value.trim();
+    if (items.length === 0) {
+        container.innerHTML = `
+        <div class="text-center py-6 text-slate-400 text-xs space-y-1">
+            <i class="fa-solid fa-magnifying-glass text-2xl text-slate-300 mb-2"></i>
+            <p>本地知识库中暂无「${query}」相关内容</p>
+            <p class="text-[10px]">您可以通过下方权威医学来源在线查询</p>
+        </div>`;
+        renderOnlineEntry(query);
+        return;
+    }
+    items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition cursor-pointer space-y-2 active:scale-[0.98]";
+        card.onclick = () => openDiseaseDetail(item.id);
+        card.innerHTML = `
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-semibold bg-clinical-50 text-clinical-700 px-2 py-0.5 rounded">${item.categoryName}</span>
+                <span class="text-[10px] text-slate-400 flex items-center">详情 <i class="fa-solid fa-chevron-right ml-1 text-[8px]"></i></span>
+            </div>
+            <h4 class="font-bold text-sm text-slate-800">${item.title}</h4>
+            <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">${item.desc}</p>
+            <div class="pt-1 flex flex-wrap gap-1">
+                ${item.symptoms.slice(0,3).map(s => `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md">${s}</span>`).join('')}
+            </div>`;
+        container.appendChild(card);
+    });
+}
+function filterKnowledge() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const filtered = diseaseDatabase.filter(item =>
+        item.title.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q) ||
+        item.categoryName.toLowerCase().includes(q) ||
+        item.symptoms.some(s => s.toLowerCase().includes(q)) ||
+        (item.etiology||[]).some(s => s.toLowerCase().includes(q)) ||
+        (item.highRisk||[]).some(s => s.toLowerCase().includes(q)) ||
+        item.medications.toLowerCase().includes(q)
+    );
+    renderDiseases(filtered);
+    renderOnlineEntry(document.getElementById('searchInput').value.trim());
+}
+function filterCategory(cat, btn) {
+    document.querySelectorAll('.cat-btn').forEach(b => { b.classList.remove('bg-clinical-600','text-white'); b.classList.add('bg-white','text-slate-600'); });
+    btn.classList.remove('bg-white','text-slate-600'); btn.classList.add('bg-clinical-600','text-white');
+    if (cat === 'all') { renderDiseases(diseaseDatabase); renderOnlineEntry(''); }
+    else { renderDiseases(diseaseDatabase.filter(i => i.category === cat)); renderOnlineEntry(''); }
+}
+function openDiseaseDetail(id) {
+    const item = diseaseDatabase.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById('modalTitle').innerText = item.title;
+    document.getElementById('modalCategoryTag').innerText = `【${item.categoryName}】 循证来源: ${item.source}`;
+    document.getElementById('modalBody').innerHTML = `
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><h5 class="font-bold text-slate-800 mb-1">疾病概述：</h5><p class="text-slate-600 text-[11px] leading-relaxed">${item.desc}</p></div>
+        <div class="bg-clinical-50 p-3 rounded-xl border border-clinical-100 flex items-center text-[11px] text-clinical-800"><i class="fa-solid fa-hospital text-clinical-600 mr-2 shrink-0"></i><span class="font-bold">建议就诊科室：</span>${item.seeDept || '全科门诊'}</div>
+        <div class="space-y-1"><h5 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-notes-medical text-clinical-600 mr-1.5"></i> 常见临床表现</h5><ul class="list-disc pl-4 text-slate-600 space-y-0.5">${item.symptoms.map(s => `<li>${s}</li>`).join('')}</ul></div>
+        <div class="bg-rose-50 p-3 rounded-xl border border-rose-100 space-y-1"><h5 class="font-bold text-rose-800 flex items-center"><i class="fa-solid fa-triangle-exclamation text-rose-600 mr-1.5"></i> 警惕红旗预警（出现必须立即就医）</h5><ul class="list-disc pl-4 text-rose-700 space-y-1">${item.redFlags.map(r => `<li>${r}</li>`).join('')}</ul></div>
+        <div class="grid grid-cols-1 gap-2">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1"><h5 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-dna text-indigo-500 mr-1.5"></i> 病因与诱因</h5><ul class="list-disc pl-4 text-slate-600 space-y-0.5">${(item.etiology||[]).map(e => `<li>${e}</li>`).join('')}</ul></div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1"><h5 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-users text-amber-600 mr-1.5"></i> 高危人群</h5><ul class="list-disc pl-4 text-slate-600 space-y-0.5">${(item.highRisk||[]).map(h => `<li>${h}</li>`).join('')}</ul></div>
+        </div>
+        <div class="bg-tealmed-50 p-3 rounded-xl border border-tealmed-100 space-y-1"><h5 class="font-bold text-tealmed-800 flex items-center"><i class="fa-solid fa-clock-rotate-left text-tealmed-600 mr-1.5"></i> 自然病程与预后</h5><p class="text-tealmed-900 text-[11px] leading-relaxed">${item.course||''}</p></div>
+        <div class="space-y-1"><h5 class="font-bold text-slate-800 flex items-center"><i class="fa-solid fa-hand-holding-medical text-tealmed-600 mr-1.5"></i> 循证治疗与居家护理建议</h5><ul class="list-disc pl-4 text-slate-600 space-y-1">${item.careAndTreatments.map(c => `<li>${c}</li>`).join('')}</ul></div>
+        <div class="space-y-1 bg-amber-50 p-3 rounded-xl border border-amber-100"><h5 class="font-bold text-amber-900 flex items-center"><i class="fa-solid fa-shield-virus text-amber-600 mr-1.5"></i> 常见误区与科学辟谣</h5><ul class="space-y-1 text-amber-900">${item.myths.map(m => `<li>${m}</li>`).join('')}</ul></div>
+        <div class="space-y-1 bg-tealmed-50 p-3 rounded-xl border border-tealmed-100"><h5 class="font-bold text-tealmed-800 flex items-center"><i class="fa-solid fa-leaf text-tealmed-600 mr-1.5"></i> 预防要点</h5><ul class="list-disc pl-4 text-tealmed-900 space-y-0.5">${(item.prevention||[]).map(p => `<li>${p}</li>`).join('')}</ul></div>
+        <div class="bg-clinical-50 p-3 rounded-xl border border-clinical-100"><h5 class="font-bold text-clinical-800 mb-1 flex items-center"><i class="fa-solid fa-pills mr-1.5"></i> 合理用药指导 (药品通用名)</h5><p class="text-clinical-700 text-[11px] leading-relaxed">${item.medications}</p></div>`;
+    document.getElementById('detailModal').classList.remove('hidden');
+}
+
+// === MYTHS ===
+function renderMyths() {
+    const container = document.getElementById('mythsList');
+    container.innerHTML = '';
+    mythGroups.forEach(group => {
+        const items = mythsDatabase.filter(m => m.category === group.id);
+        if (!items.length) return;
+        const header = document.createElement('div');
+        header.className = "flex items-center space-x-2 pt-1 px-1";
+        header.innerHTML = `<i class="fa-solid fa-${group.icon} text-clinical-600 text-sm"></i><h3 class="font-bold text-slate-800 text-sm">${group.name}</h3><span class="text-[10px] text-slate-400">${items.length} 条</span>`;
+        container.appendChild(header);
+        items.forEach(item => {
+            const card = document.createElement('div');
+            card.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs active:scale-[0.99] transition";
+            card.innerHTML = `
+                <h4 class="font-bold text-rose-700 text-sm flex items-start"><i class="fa-solid fa-circle-xmark mt-0.5 mr-1.5 shrink-0"></i><span>${item.title}</span></h4>
+                <div class="bg-tealmed-50 p-2.5 rounded-xl border border-tealmed-100 text-tealmed-900 font-bold"><i class="fa-solid fa-circle-check text-tealmed-600 mr-1"></i> ${item.fact}</div>
+                <p class="text-slate-600 leading-relaxed text-[11px] pl-1">${item.detail}</p>`;
+            container.appendChild(card);
+        });
+    });
+}
+
+// === TRIAGE WIZARD ===
+const triageCategories = [
+    { id:'fever', label:'急性发热 / 寒战', sub:'体温超过37.3℃', icon:'temperature-high', urgent:true, dept:'全科门诊 / 内科 / 发热门诊',
+      possible:['普通感冒等病毒感染（最常见）','流感、新冠等呼吸道病毒感染','急性扁桃体炎、肺炎（咳嗽咳痰）','尿路感染、肠道感染','幼儿急疹（婴幼儿：热退后出疹）','结核或不明原因发热（需医生评估）'],
+      flags:['持续高热（>39℃）超过3天不退，或退热后再次高热','发热伴皮疹按压不褪色、颈部僵硬（脑膜炎征象）','发热伴抽搐、意识模糊或行为异常','3个月以下婴儿体温≥38℃（直肠温）——无论精神好坏','发热伴皮肤花斑、四肢湿冷、脉搏微弱'],
+      homecare:['多饮温水（每日1500-2000ml以上），穿柔软透气衣物，室温22-24℃','体温>38.5℃伴明显不适时用对乙酰氨基酚或布洛芬（按体重/说明剂量，避免同时叠加多种感冒药）','每4小时测量记录体温+精神状态+饮水/尿量','发热一般3-5天内逐步好转；如超过3天无好转、或热退后再次升高，请门诊查血常规/CRP'],
+      chronic:['反复低热/午后发热伴夜间盗汗超过2周，需排查结核、自身免疫病','发热+体重下降+淋巴结肿大持续存在，必须尽快全面检查','季节性反复发热伴皮疹，需风湿免疫科评估'] },
+    { id:'chest', label:'胸痛 / 胸闷 / 心慌', sub:'心血管相关', icon:'heart-pulse', urgent:true, dept:'心内科 / 急诊科',
+      possible:['冠心病心绞痛（活动后胸骨后闷痛，休息缓解）','急性心肌梗死（持续>20分钟不缓解）','心律失常、心衰','反流性食管炎、胃食管痉挛（与活动/进食相关）','肋间神经痛、肌肉骨骼痛（按压可诱发）','焦虑惊恐发作'],
+      flags:['胸痛持续超过20分钟不缓解，伴大汗、恶心、濒死感（急性心梗——立即拨打120）','含服硝酸甘油后疼痛完全不缓解','伴呼吸困难、口唇发绀、晕厥','伴言语不清、口角歪斜、一侧肢体无力（卒中）','血压骤升伴胸背撕裂样剧痛（主动脉夹层）','伴皮肤花斑、四肢湿冷、脉搏细速（休克征象）'],
+      homecare:['立即停止活动，坐下或半卧位休息，解开衣领保持呼吸通畅','如有医嘱携带的硝酸甘油，舌下含服1片；5分钟不缓解再含1片（最多3片，同时呼叫120）','家中备血压计者测量双上肢血压记录','无论是否缓解，此类症状都应尽早做心电图和心肌酶检查','切勿自行驾车去医院，勿拖延观察'],
+      chronic:['活动后胸闷气促+下肢水肿，需心内科评估心功能','夜间阵发性呼吸困难、需要垫高枕头才能入睡——及时就诊','高血压/糖尿病/吸烟者新发胸部不适，务必早查'] },
+    { id:'dyspnea', label:'呼吸困难 / 喘息', sub:'通气障碍', icon:'lungs', urgent:true, dept:'呼吸科 / 急诊科',
+      possible:['哮喘急性发作（呼气性喘息、夜间加重）','慢阻肺急性加重','肺炎（发热+咳嗽+气促）','病毒性支气管炎','情绪性过度通气（紧张时大口喘气、手脚发麻）','心衰、肺栓塞'],
+      flags:['静息状态下严重呼吸困难、说话不能成句','口唇/指甲青紫、意识模糊','使用常用支气管扩张剂（沙丁胺醇等）后不缓解','伴胸痛、咯血、单侧下肢肿痛（肺栓塞征象——急诊）','伴喉鸣、声音嘶哑（上气道梗阻）'],
+      homecare:['立即停止活动，保持坐位前倾，解开衣物，开窗通风保持空气流通','哮喘者按医嘱使用急救吸入剂（沙丁胺醇2喷），必要时20分钟后重复','有家庭氧疗者低流量吸氧','避免紧张（焦虑会加重气促），尝试缩唇呼吸（鼻吸气2秒、缩唇如吹口哨缓慢呼气4-6秒）','首次发作或加重，需急诊评估；哮喘持续状态是急症'],
+      chronic:['活动耐量进行性下降（原来能爬3层楼现在1层就喘）需肺功能检查','长期咳嗽咳痰+逐年加重气促，慢阻肺筛查','季节性哮喘需制定控制方案，规律用药而非只急救'] },
+    { id:'neuro', label:'头痛 / 肢体麻木无力', sub:'神经系统', icon:'brain', urgent:true, dept:'神经内科 / 急诊科',
+      possible:['偏头痛（搏动样痛、伴恶心畏光）','紧张型头痛（双侧紧箍样、与压力相关）','高血压相关头痛（血压显著升高时）','颅内感染、出血、占位（伴随其他神经症状）','颈椎病相关颈肩痛（多伴颈肩僵硬，少单独头痛）'],
+      flags:['突发"平生最剧烈"爆裂样头痛（数秒达高峰——蛛网膜下腔出血）','头痛伴发热、颈部僵硬、皮疹','头痛伴呕吐、意识改变、抽搐、一侧肢体无力/麻木、口角歪斜、言语不清','50岁以上首次新发头痛','用力（咳嗽、排便）诱发的爆炸性头痛','伴视乳头水肿/视物成双/视野缺损'],
+      homecare:['安静昏暗环境休息，避免声光刺激','记录头痛日记：发作时间、诱因、部位、性质、用药','轻中度发作早期服用布洛芬/对乙酰氨基酚；偏头痛史者按医嘱用曲普坦类','每月止痛药使用≥10天反而会诱发药物性头痛——不要无节制吃止痛药','首次剧烈头痛、性质改变或伴神经症状者立即急诊'],
+      chronic:['头痛频率增加/性质改变，需神经科评估是否调整预防治疗','伴抑郁焦虑失眠，需身心同调','血压控制不佳者规律监测服药'] },
+    { id:'abd', label:'腹痛腹胀 / 腹泻呕吐', sub:'消化系统', icon:'utensils', urgent:true, dept:'消化内科 / 急诊科',
+      possible:['急性胃肠炎（不洁饮食史+呕吐腹泻）','肠易激综合征（反复腹痛与排便相关、排便后缓解）','阑尾炎（右下腹固定压痛+转移性痛）','胆结石/胆囊炎（右上腹痛、进食油腻后发作）','胰腺炎（上腹剧痛向背部放射）','消化性溃疡、妇科急腹症（宫外孕/卵巢囊肿蒂扭转）'],
+      flags:['腹痛持续加重且固定于某一部位、腹部硬如木板（板状腹）','呕吐物呈咖啡色、呕血或解黑色柏油样大便','右下腹剧痛伴发热+转移性右下腹痛（阑尾炎征象）','完全停止排气排便+腹胀+呕吐（肠梗阻）','育龄女性停经后突发下腹痛（宫外孕破裂——立即急诊）','皮肤/眼白发黄+发热（胆管炎/胆源性胰腺炎）'],
+      homecare:['呕吐腹泻：口服补液盐少量多次，禁食固体1-2小时，之后清淡饮食','避免自行强力止泻（感染性腹泻）和进食牛奶豆浆胀气食物','观察腹痛部位变化、大便性状颜色、体温','饮食不洁后24小时内发病多为急性胃肠炎，多数48小时内缓解','持续超过24小时加重、位置固定、便血/呕血，立即就医'],
+      chronic:['反复餐后腹痛+体重下降，警惕消化性溃疡/肿瘤，需胃镜','慢性腹泻与便秘交替超3个月，按IBS规范管理并排查报警症状','脂肪餐后反复右上腹痛，肝胆超声排查结石'] },
+    { id:'vertigo', label:'头晕 / 眩晕', sub:'天旋地转或头昏', icon:'person-falling', urgent:false, dept:'神经内科 / 耳鼻喉科',
+      possible:['耳石症BPPV（与头位变化相关的短暂剧烈眩晕<1分钟）','梅尼埃病（眩晕伴耳鸣听力波动）','后循环缺血/脑干小脑病变（中枢性）','体位性低血压（起身时头晕、即刻缓解）','贫血、低血糖（饥饿时头晕出汗）','焦虑相关头晕'],
+      flags:['眩晕伴言语不清、吞咽困难、复视、共济失调、一侧肢体无力麻木（后循环卒中）','伴新发听力骤降、持续耳鸣','眩晕持续不缓解、与体位无关且进行性加重','伴剧烈头痛、意识改变','任何导致跌倒的外伤后眩晕'],
+      homecare:['头晕发作时立即坐下/蹲下扶稳，防跌倒；夜间留灯、地面防滑','有眩晕时避免驾车、登高、剧烈转头','缓慢改变体位（醒后躺半分钟、坐起半分钟再站立）','记录发作诱因（头位变化?服药?饥饿?）供医生鉴别','眩晕发作持续>10分钟或反复发作需就诊'],
+      chronic:['反复发作性眩晕+耳鸣波动，耳鼻喉科评估梅尼埃病','长期服降压药者体位性低血压测量卧立位血压调整用药','贫血者查血常规和铁代谢'] },
+    { id:'skin', label:'皮疹 / 瘙痒 / 过敏', sub:'皮肤黏膜', icon:'allergies', urgent:false, dept:'皮肤科',
+      possible:['荨麻疹（风团、24小时内消退）','湿疹/特应性皮炎（干燥、慢性、家族史）','接触性皮炎（接触物后局限红斑）','药疹（用药后1-2周出现，可致命）','病毒疹（发热伴发疹）'],
+      flags:['伴呼吸困难、声音嘶哑、喉头紧缩感（过敏性休克前兆——立即急诊）','伴头晕、血压下降','皮疹伴高热、黏膜溃烂（眼/口/生殖器）、表皮剥脱（重症药疹——急诊）','大面积水疱/皮肤疼痛坏死','紫癜样皮疹按压不褪色'],
+      homecare:['回避可疑食物/药物/接触物，停用可疑新药','口服二代抗组胺药（氯雷他定/西替利嗪）','大量涂抹保湿润肤剂（湿疹基础治疗）','避免热水烫洗、饮酒、辛辣刺激','风团样皮疹通常数天-2周内好转；超过6周不愈为慢性，需规律抗组胺治疗'],
+      chronic:['慢性荨麻疹>6周：规律抗组胺+随访，多数半年-1年缓解','慢性湿疹：保湿+按医嘱阶梯治疗，避免"偏方"','可疑药疹记录所用药物清单供医生判断'] },
+    { id:'dysuria', label:'排尿异常 / 尿频尿痛', sub:'泌尿生殖', icon:'droplet', urgent:false, dept:'泌尿外科 / 肾内科',
+      possible:['下尿路感染（尿频尿急尿痛、女性多见）','前列腺增生（中老年男性夜尿增多排尿费力）','膀胱过度活动症','泌尿系结石（腰腹绞痛+血尿）','间质性膀胱炎'],
+      flags:['高热寒战+腰痛（肾盂肾炎）','完全排不出尿（急性尿潴留）','肉眼血尿持续或伴血块','意识模糊/精神差（老年人尿路感染可仅表现为精神差）','妊娠期排尿症状（即使无症状也需检查）'],
+      homecare:['多饮水多排尿（每日尿色清亮为准）、勿憋尿','尽快就诊做尿常规，尿路感染需抗生素且要完成疗程','性交后及时排尿、注意会阴清洁（从前向后擦拭）','避免饮酒和辛辣（刺激尿路）'],
+      chronic:['夜尿增多进行性加重+尿线变细：前列腺评估（PSA+超声）','反复尿路感染（每年≥3次）：需找诱因/预防策略','排尿困难合并下肢水肿：查肾功能'] },
+    { id:'ped', label:'儿童不适 / 精神差', sub:'婴幼儿专属症状', icon:'child', urgent:true, dept:'儿科 / 儿童急诊',
+      possible:['普通感冒/病毒性咽炎','幼儿急疹（反复发热3-5天后热退疹出）','手足口病/疱疹性咽峡炎','胃肠炎','尿路感染、肺炎'],
+      flags:['<3个月婴儿体温≥38℃——无论精神如何立即急诊','精神萎靡、嗜睡难唤醒、异常哭闹或眼神呆滞','持续高热（≥39℃）超过3天、或热退后再次高热','呼吸急促费力、胸凹、口唇发绀','抽搐发作>5分钟或反复抽搐、意识不恢复','囟门隆起/呕吐频繁不能进食、哭时无泪尿少'],
+      homecare:['观察远比体温数字重要：能玩能笑、有互动、有尿就不是重症','发热处理：对乙酰氨基酚（≥2月龄）/布洛芬（≥6月龄）按体重给药','多饮水/奶，记录每次排尿','<3个月婴儿发热必须立即就医，不要自行用药观察','发热一般3-5天，超过5天需复诊'],
+      chronic:['生长发育迟缓、体重不增：儿科营养/内分泌评估','反复呼吸道感染（每年≥6次）：免疫功能评估','长期便秘/腹泻：儿童消化专科'] },
+    { id:'chronic', label:'其他慢性不适', sub:'慢病/用药咨询', icon:'clipboard-list', urgent:false, dept:'全科 / 慢病管理门诊',
+      possible:['慢性病管理期（高血压/糖尿病/血脂异常等）','亚健康疲劳（睡眠/压力/贫血/甲功异常）','长期用药咨询与复查'],
+      flags:['任何突发的危急变化请按上面相应类别评估','血压骤升至180/120以上伴头痛/胸痛/视物模糊','血糖>16.7 mmol/L伴恶心呕吐、呼气烂苹果味','体重1个月内不明原因下降>5%'],
+      homecare:['慢性病核心是规律用药+定期复查，切勿症状好转自行停药','建健康档案记录指标，复诊带给医生看','生活方式管理：限盐、控体重、规律运动睡眠'],
+      chronic:['至少每3-6个月复查相关指标（血压/血糖/血脂/肝肾功能）','每年一次系统体检（含肿瘤筛查项目）','连续两项指标异常持续，调整治疗方案'] }
+];
+const commonRedFlags = [
+    '意识改变：呼之不应、言语混乱、嗜睡难以唤醒',
+    '抽搐或惊厥发作',
+    '休克征象：面色苍白湿冷、脉搏细速、出冷汗、血压下降',
+    '口唇面色青紫、皮肤花斑',
+    '突发剧烈疼痛达到"平生最痛"程度',
+    '严重不能进食/饮水，超过8小时无尿'
+];
+let selectedTriageCatObj = null;
+function renderTriageCategories() {
+    const c = document.getElementById('triageCategoryList');
+    c.innerHTML = '';
+    triageCategories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = "symptom-opt border border-slate-200 p-2.5 rounded-xl text-left hover:border-clinical-500 hover:bg-clinical-50/50 transition active:scale-95";
+        btn.innerHTML = `<span class="font-medium text-slate-800 block"><i class="fa-solid fa-${cat.icon} text-clinical-600 mr-1"></i>${cat.label}</span><span class="text-[10px] text-slate-400">${cat.sub}</span>`;
+        btn.onclick = () => selectTriageSymptom(cat);
+        c.appendChild(btn);
+    });
+}
+function renderTriageFlags(cat) {
+    const c = document.getElementById('triageFlagList');
+    c.innerHTML = '';
+    c.innerHTML = `<p class="text-[10px] font-bold text-rose-700"><i class="fa-solid fa-clipboard-list mr-1"></i>针对「${cat.label}」的专属信号：</p>`;
+    cat.flags.concat(commonRedFlags).forEach(f => {
+        const label = document.createElement('label');
+        label.className = "flex items-start p-2.5 bg-rose-50 border border-rose-100 rounded-xl text-rose-900 cursor-pointer hover:bg-rose-100/50 transition";
+        label.innerHTML = `<input type="checkbox" class="redflag-chk rounded border-rose-300 text-rose-600 focus:ring-rose-500 mt-0.5 mr-2.5 shrink-0"><span>${f}</span>`;
+        c.appendChild(label);
+    });
+}
+function selectTriageSymptom(cat) {
+    selectedTriageCatObj = cat;
+    selectedTriageCategory = cat.id;
+    selectedTriageLabel = cat.label;
+    renderTriageFlags(cat);
+    document.getElementById('triageStep1').classList.add('hidden');
+    document.getElementById('triageStep2').classList.remove('hidden');
+}
+function selectDuration(dur, btn) {
+    selectedDuration = dur;
+    document.querySelectorAll('.dur-opt').forEach(b => { b.classList.remove('bg-clinical-600','text-white','border-clinical-600'); b.classList.add('border-slate-200'); });
+    btn.classList.remove('border-slate-200');
+    btn.classList.add('bg-clinical-600','text-white','border-clinical-600');
+    document.getElementById('triageStep2').classList.add('hidden');
+    document.getElementById('triageStep3').classList.remove('hidden');
+}
+function resetTriage() {
+    selectedTriageCategory = ''; selectedTriageLabel = ''; selectedDuration = '';
+    selectedTriageCatObj = null;
+    renderTriageCategories();
+    document.getElementById('triageFlagList').innerHTML = '';
+    document.querySelectorAll('.dur-opt').forEach(b => { b.classList.remove('bg-clinical-600','text-white','border-clinical-600'); b.classList.add('border-slate-200'); });
+    document.getElementById('triageStep1').classList.remove('hidden');
+    document.getElementById('triageStep2').classList.add('hidden');
+    document.getElementById('triageStep3').classList.add('hidden');
+    document.getElementById('triageResult').classList.add('hidden');
+}
+function evaluateTriage() {
+    const checkedFlags = Array.from(document.querySelectorAll('.redflag-chk')).filter(c => c.checked).map(c => c.nextElementSibling ? c.nextElementSibling.textContent : '');
+    const hasRedFlags = checkedFlags.length > 0;
+    const banner = document.getElementById('resultBanner');
+    const summary = document.getElementById('triageSummary');
+    const cat = selectedTriageCatObj;
+    document.getElementById('triageStep3').classList.add('hidden');
+    document.getElementById('triageResult').classList.remove('hidden');
+    const durText = selectedDuration === 'acute' ? '突发（数小时内）' : selectedDuration === 'subacute' ? '近期（1-3天）' : '持续（>3天）';
+    if (hasRedFlags) {
+        banner.className = "p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-1.5";
+        banner.innerHTML = `<div class="font-bold flex items-center text-rose-700 text-sm"><i class="fa-solid fa-circle-exclamation mr-1.5"></i> 评估结论：红色预警 · 建议立即急诊就医</div><p class="leading-relaxed">本次筛查检出 <strong>${checkedFlags.length} 项</strong>可能危及生命的红旗信号。请勿继续在家观察，立即前往最近医院急诊科；如出现呼吸困难、意识改变、持续剧烈疼痛、大出血等症状，请立即拨打 <strong class="text-rose-700">120</strong>。</p>`;
+        summary.innerHTML = `患者主诉：${selectedTriageLabel}<br>症状持续时间：${durText}<br><span class="text-rose-700 font-bold">检出的危险信号：</span><br>${checkedFlags.map(f=>'· '+f).join('<br>')}<br><span class="text-rose-700 font-bold">分诊建议：立即急诊科就诊 / 拨打120</span>`;
+    } else {
+        const isAcute = selectedDuration === 'acute' || selectedDuration === 'subacute';
+        if (isAcute && cat.urgent) {
+            banner.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1.5";
+            banner.innerHTML = `<div class="font-bold flex items-center text-amber-700 text-sm"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> 评估结论：黄色预警 · 建议48小时内门诊就医</div><p class="leading-relaxed">未检出紧急危重红旗信号，但「${selectedTriageLabel}」属于需要专业排查的症状类别，含潜在危险病因，不宜拖延。建议尽早到医院就诊，若症状持续加重或出现新变化请立即改去急诊。</p>`;
+        } else if (isAcute && !cat.urgent) {
+            banner.className = "p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-1.5";
+            banner.innerHTML = `<div class="font-bold flex items-center text-amber-700 text-sm"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i> 评估结论：黄色预警（轻）· 居家观察+择期门诊</div><p class="leading-relaxed">未检出危重信号，「${selectedTriageLabel}」多可在门诊处理。建议先按居家要点处理并观察48小时，如无好转、反复发作或影响生活，请预约门诊就诊；出现任何红旗信号则立即急诊。</p>`;
+        } else {
+            banner.className = "p-3.5 rounded-xl bg-tealmed-50 border border-tealmed-200 text-tealmed-900 text-xs space-y-1.5";
+            banner.innerHTML = `<div class="font-bold flex items-center text-tealmed-700 text-sm"><i class="fa-solid fa-circle-check mr-1.5"></i> 评估结论：绿色指示 · 慢病管理/门诊随访</div><p class="leading-relaxed">未检出紧急危重信号，且症状已持续较长时间，多属慢性问题。建议通过健康档案管理+定期门诊随访控制，勿因"不严重"而忽视规律复查。</p>`;
+        }
+        const deptLine = cat.dept ? `<br>建议科室：<span class="font-bold">${cat.dept}</span>` : '';
+        const possibleLine = cat.possible && cat.possible.length ? `<br><span class="font-bold">常见可能方向（仅供就医参考）：</span>${cat.possible.join('；')}` : '';
+        const homecareLine = cat.homecare && cat.homecare.length ? `<br><span class="font-bold">居家观察与处理要点：</span><br>${cat.homecare.map(h=>'· '+h).join('<br>')}` : '';
+        const chronicLine = !isAcute && cat.chronic && cat.chronic.length ? `<br><span class="font-bold">长期管理建议：</span><br>${cat.chronic.map(h=>'· '+h).join('<br>')}` : '';
+        summary.innerHTML = `患者主诉：${selectedTriageLabel}<br>症状持续时间：${durText}<br>危险信号筛查：未见紧急危重红旗指标${deptLine}${possibleLine}${homecareLine}${chronicLine}<br><span class="text-slate-400">本评估仅为初步分诊参考，不能替代医生面诊和检查。</span>`;
+    }
+}
+
+// === HEALTH PROFILE & CHART ===
+function switchMember(member, btn) {
+    currentMember = member;
+    document.querySelectorAll('.member-btn').forEach(b => { b.classList.remove('bg-clinical-600','text-white'); b.classList.add('bg-slate-100','text-slate-600'); });
+    btn.classList.remove('bg-slate-100','text-slate-600'); btn.classList.add('bg-clinical-600','text-white');
+    document.getElementById('currentMemberName').innerText = userProfiles[member].name;
+    currentVitalType = 'bp';
+    document.getElementById('vitalType').value = 'bp';
+    renderVitalsChart();
+    renderMedications();
+}
+function renderVitalsChart() {
+    const ctx = document.getElementById('vitalsChart').getContext('2d');
+    const member = userProfiles[currentMember];
+    const vital = member.vitals[currentVitalType];
+    if (chartInstance) chartInstance.destroy();
+    chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels: ['记录1','记录2','记录3','记录4','最新'], datasets: [{ label: vital.label, data: vital.data, borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.1)', fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#0284c7' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'top', labels: { font: { size: 10 } } } }, scales: { y: { beginAtZero: false, ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } } }
+    });
+    // Stats
+    const stats = document.getElementById('vitalsStats');
+    const data = vital.data;
+    const latest = data[data.length-1];
+    const avg = (data.reduce((a,b)=>a+b,0)/data.length).toFixed(1);
+    const trend = data[data.length-1] >= data[0] ? 'up' : 'down';
+    const trendIcon = trend === 'up' ? '<i class="fa-solid fa-arrow-trend-up text-rose-500"></i>' : '<i class="fa-solid fa-arrow-trend-down text-tealmed-500"></i>';
+    stats.innerHTML = `
+        <div class="bg-slate-50 p-2 rounded-lg border border-slate-100 text-center"><p class="text-[10px] text-slate-400">最新值</p><p class="text-sm font-bold text-slate-800">${latest}<span class="text-[9px] font-normal text-slate-400 ml-0.5">${vital.unit}</span></p></div>
+        <div class="bg-slate-50 p-2 rounded-lg border border-slate-100 text-center"><p class="text-[10px] text-slate-400">平均值</p><p class="text-sm font-bold text-slate-800">${avg}<span class="text-[9px] font-normal text-slate-400 ml-0.5">${vital.unit}</span></p></div>
+        <div class="bg-slate-50 p-2 rounded-lg border border-slate-100 text-center"><p class="text-[10px] text-slate-400">趋势</p><p class="text-sm font-bold">${trendIcon}</p></div>`;
+}
+function renderMedications() {
+    const container = document.getElementById('medList');
+    const medData = {
+        Self: [{ name:'氯雷他定片', spec:'10mg / 每日一次', note:'缓解过敏性鼻炎' }],
+        Senior: [{ name:'苯磺酸氨氯地平片', spec:'5mg / 每日晨服', note:'原发性高血压控制' },{ name:'二甲双胍片', spec:'0.5g / 随餐服用', note:'血糖管理' },{ name:'阿托伐他汀片', spec:'20mg / 每晚一次', note:'血脂管理' }],
+        Child: [{ name:'布洛芬混悬液', spec:'按体重用药', note:'备用退热药' }]
+    };
+    const list = medData[currentMember] || [];
+    container.innerHTML = list.map(m => `
+        <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between">
+            <div><div class="font-bold text-slate-800">${m.name}</div><div class="text-[10px] text-slate-500">${m.spec} | ${m.note}</div></div>
+            <span class="text-[10px] bg-tealmed-100 text-tealmed-800 px-2 py-0.5 rounded-md font-medium">遵医嘱</span>
+        </div>`).join('');
+}
+function updateVitalPlaceholder() {
+    currentVitalType = document.getElementById('vitalType').value;
+    const ph = currentVitalType === 'bp' ? '例如: 120' : currentVitalType === 'temp' ? '例如: 36.6' : '例如: 5.6';
+    document.getElementById('vitalVal').placeholder = ph;
+    renderVitalsChart();
+}
+function saveVitalRecord() {
+    const val = parseFloat(document.getElementById('vitalVal').value);
+    if (!val) return;
+    const member = userProfiles[currentMember];
+    const vital = member.vitals[currentVitalType];
+    vital.data.shift();
+    vital.data.push(val);
+    closeModal('addVitalModal');
+    document.getElementById('vitalVal').value = '';
+    renderVitalsChart();
+}
+
+// === FIRST AID ===
+function switchAidTab(tab, btn) {
+    document.querySelectorAll('.aid-tab').forEach(b => { b.classList.remove('bg-clinical-600','text-white'); b.classList.add('text-slate-500'); });
+    btn.classList.remove('text-slate-500'); btn.classList.add('bg-clinical-600','text-white');
+    ['firstaid','medguide','dosage'].forEach(t => {
+        const el = document.getElementById('aidTab-'+t);
+        if (t === tab) el.classList.remove('hidden'); else el.classList.add('hidden');
+    });
+    if (tab === 'medguide') renderMedGuide();
+}
+function renderFirstAid() {
+    const container = document.getElementById('firstAidList');
+    container.innerHTML = '';
+    firstAidDatabase.forEach(item => {
+        const colorMap = { medicred:'bg-medicred-500', ambermed:'bg-ambermed-500', tealmed:'bg-tealmed-500', clinical:'bg-clinical-600' };
+        const card = document.createElement('div');
+        card.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 cursor-pointer active:scale-[0.99] transition";
+        card.onclick = () => openFirstAidDetail(item.id);
+        card.innerHTML = `
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-lg ${colorMap[item.color]} text-white flex items-center justify-center"><i class="fa-solid fa-${item.icon}"></i></div>
+                    <h4 class="font-bold text-sm text-slate-800">${item.title}</h4>
+                </div>
+                <span class="text-[10px] bg-rose-50 text-rose-600 px-2 py-0.5 rounded font-medium">${item.urgency}</span>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">${item.intro}</p>
+            <div class="text-[10px] text-clinical-600 flex items-center">查看详细步骤 <i class="fa-solid fa-chevron-right ml-1"></i></div>`;
+        container.appendChild(card);
+    });
+}
+function openFirstAidDetail(id) {
+    const item = firstAidDatabase.find(i => i.id === id);
+    if (!item) return;
+    document.getElementById('aidModalTitle').innerText = item.title;
+    document.getElementById('aidModalBody').innerHTML = `
+        <div class="bg-rose-50 p-3 rounded-xl border border-rose-100 space-y-1">
+            <p class="text-[10px] font-bold text-rose-600">紧急程度：${item.urgency}</p>
+            <p class="text-slate-600 text-[11px] leading-relaxed">${item.intro}</p>
+        </div>
+        <div class="space-y-3">
+            ${item.steps.map((s,i) => `
+                <div class="flex space-x-3">
+                    <div class="shrink-0 w-7 h-7 rounded-full bg-clinical-600 text-white flex items-center justify-center text-xs font-bold">${i+1}</div>
+                    <div class="flex-1 pb-1">
+                        <h5 class="font-bold text-slate-800 text-xs mb-0.5">${s.title}</h5>
+                        <p class="text-slate-600 text-[11px] leading-relaxed">${s.desc}</p>
+                    </div>
+                </div>`).join('')}
+        </div>
+        <div class="bg-amber-50 p-3 rounded-xl border border-amber-100">
+            <h5 class="font-bold text-amber-800 text-xs mb-1 flex items-center"><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> 重要警示</h5>
+            <p class="text-amber-900 text-[11px] leading-relaxed">${item.caution}</p>
+        </div>`;
+    document.getElementById('aidDetailModal').classList.remove('hidden');
+}
+
+// === MEDICATION GUIDE ===
+function renderMedGuide() {
+    const container = document.getElementById('medGuideList');
+    container.innerHTML = '';
+    const colorMap = { medicred:'text-medicred-600 bg-medicred-50', tealmed:'text-tealmed-600 bg-tealmed-50', clinical:'text-clinical-600 bg-clinical-50', ambermed:'text-ambermed-600 bg-ambermed-50' };
+    medGuideDatabase.forEach(cat => {
+        const card = document.createElement('div');
+        card.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3";
+        card.innerHTML = `
+            <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+                <div class="w-7 h-7 rounded-lg ${colorMap[cat.color]} flex items-center justify-center"><i class="fa-solid fa-${cat.icon} text-sm"></i></div>
+                <h4 class="font-bold text-sm text-slate-800">${cat.category}</h4>
+            </div>
+            <div class="space-y-2">
+                ${cat.meds.map(m => `
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 space-y-1">
+                        <div class="font-bold text-slate-800 text-xs">${m.generic}</div>
+                        <div class="text-[10px] text-slate-500"><span class="text-slate-400">适应症：</span>${m.indications}</div>
+                        <div class="text-[10px] text-slate-500"><span class="text-slate-400">用法用量：</span>${m.dose}</div>
+                        <div class="text-[10px] text-amber-700"><span class="font-medium">注意：</span>${m.caution}</div>
+                    </div>`).join('')}
+            </div>`;
+        container.appendChild(card);
+    });
+}
+
+// === DOSAGE CALCULATOR ===
+function selectDrug(drug, btn) {
+    selectedDrug = drug;
+    document.querySelectorAll('.drug-opt').forEach(b => { b.classList.remove('border-clinical-500','bg-clinical-50'); b.classList.add('border-slate-200'); });
+    btn.classList.remove('border-slate-200'); btn.classList.add('border-clinical-500','bg-clinical-50');
+}
+function calcDosage() {
+    const weight = parseFloat(document.getElementById('childWeight').value);
+    if (!weight || weight <= 0) { alert('请输入有效的儿童体重'); return; }
+    if (!selectedDrug) { alert('请先选择药物'); return; }
+    const result = document.getElementById('dosageResult');
+    result.classList.remove('hidden');
+    if (selectedDrug === 'acet') {
+        const doseMin = (weight * 10).toFixed(0);
+        const doseMax = (weight * 15).toFixed(0);
+        const volMin = (doseMin / 32).toFixed(1);
+        const volMax = (doseMax / 32).toFixed(1);
+        result.innerHTML = `
+            <div class="font-bold text-tealmed-800 text-sm flex items-center"><i class="fa-solid fa-check-circle mr-1"></i> 对乙酰氨基酚推荐剂量</div>
+            <div class="text-slate-700 text-[11px] space-y-1 pt-1">
+                <p>体重：${weight} kg</p>
+                <p>单次剂量范围：${doseMin} - ${doseMax} mg</p>
+                <p>混悬液(32mg/ml)用量：${volMin} - ${volMax} ml</p>
+                <p>给药间隔：每 4-6 小时一次</p>
+                <p>每日最大次数：不超过 5 次</p>
+                <p class="text-amber-700">每日最大剂量：${(weight * 15 * 5).toFixed(0)} mg（${(weight * 15 * 5 / 32).toFixed(1)} ml）</p>
+            </div>`;
+    } else {
+        const doseMin = (weight * 5).toFixed(0);
+        const doseMax = (weight * 10).toFixed(0);
+        const volMin = (doseMin / 20).toFixed(1);
+        const volMax = (doseMax / 20).toFixed(1);
+        result.innerHTML = `
+            <div class="font-bold text-tealmed-800 text-sm flex items-center"><i class="fa-solid fa-check-circle mr-1"></i> 布洛芬推荐剂量</div>
+            <div class="text-slate-700 text-[11px] space-y-1 pt-1">
+                <p>体重：${weight} kg</p>
+                <p>单次剂量范围：${doseMin} - ${doseMax} mg</p>
+                <p>混悬液(20mg/ml)用量：${volMin} - ${volMax} ml</p>
+                <p>给药间隔：每 6-8 小时一次</p>
+                <p>每日最大次数：不超过 4 次</p>
+                <p class="text-amber-700">每日最大剂量：${(weight * 10 * 4).toFixed(0)} mg（${(weight * 10 * 4 / 20).toFixed(1)} ml）</p>
+            </div>`;
+    }
+}
+
+// === MODAL CONTROLS ===
+function toggleModal(id) { document.getElementById(id).classList.toggle('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// === APP INIT ===
+window.onload = function() {
+    renderDiseases(diseaseDatabase);
+    renderOnlineEntry('');
+    renderMedications();
+    renderFirstAid();
+    renderTriageCategories();
+};
+</script>
+</body>
+</html>

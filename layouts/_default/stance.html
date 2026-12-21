@@ -1,0 +1,34 @@
+{{ define "main" }}
+<div class="stance-page">
+  <section class="stance-hero">
+    <div class="wrap stance-hero-inner">
+      <div class="stance-hero-copy">
+        <p class="section-kicker">OUR STANCE <span aria-hidden="true">·</span> 立场声明</p>
+        <h1>{{ .Title }}</h1>
+        {{- with .Description }}
+          <p class="lead">{{ . }}</p>
+        {{- end }}
+        <p class="stance-hero-note">本站立足中国医学主体立场，反对单边话语霸权，以开放、平等的态度对待现代医学，并持续推进中国医学自身的循证与评价体系建设。</p>
+      </div>
+      <div class="stance-emblem" aria-hidden="true">
+        <div class="stance-seal"><span>甲</span><span>乙</span></div>
+        <p class="stance-motto">不盲从 · 不封闭 · 重建设</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap stance-layout">
+    <nav class="stance-breadcrumbs" aria-label="面包屑导航">
+      <a href="{{ site.Home.RelPermalink }}">首页</a>
+      <span class="stance-crumb-sep" aria-hidden="true">/</span>
+      <a href="/about/">关于甲乙</a>
+      <span class="stance-crumb-sep" aria-hidden="true">/</span>
+      <span class="stance-crumb-current" aria-current="page">立场声明</span>
+    </nav>
+
+    <article class="prose stance-body">
+      {{ .Content }}
+    </article>
+  </div>
+</div>
+{{ end }}

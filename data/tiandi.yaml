@@ -257,25 +257,74 @@ books:
     slug: maijing
     summary: 王叔和集脉学大成，脉象辨别的经典。
     repo: "https://github.com/YuanZHAO321/TCM.Skill/blob/main/sources/脉经.txt"
+# AI 练习领域分组。顺序即展示顺序；每张卡的 category 对应这里的 name。
+spaceCategories:
+  - name: 中医
+    latin: CHINESE MEDICINE
+  - name: 现代医学
+    latin: MODERN MEDICINE
+  - name: 论文
+    latin: RESEARCH WRITING
+
+# 卡片的 level 取 入门 / 进阶 / 深入；尚达不到某级别的练习不标该级。
 spaces:
-  - name: 辨证带练
-    latin: CASE DRILL
-    level: 进阶
-    summary: 给一段医案，先辨证、再出方，最后对照原文点评。
-    sources: "SKILL.md · 辨证索引 · 内科病种 · 安全表 · 伤寒金匮"
-    prompt: "给我一则太阳病医案，先别给答案，等我辨证后再点评。"
-    url: "https://github.com/copilot/spaces/JiaYi-tcm/1"
   - name: 经典背诵
     latin: RECITATION
+    category: 中医
     level: 入门
     summary: 原文填空、句子接续与出处辨认，答错就回到原句。
     sources: "SKILL.md · 经典要义 · 素问 · 伤寒 · 金匮 · 温病"
     prompt: "从《素问》里出五道原文填空题，一次只出一题。"
     url: "https://github.com/copilot/spaces/JiaYi-tcm/2"
+    source_name: "TCM.Skill"
+    source_url: "https://github.com/YuanZHAO321/TCM.Skill"
+  - name: 辨证带练
+    latin: CASE DRILL
+    category: 中医
+    level: 进阶
+    summary: 给一段医案，先辨证、再出方，最后对照原文点评。
+    sources: "SKILL.md · 辨证索引 · 内科病种 · 安全表 · 伤寒金匮"
+    prompt: "给我一则太阳病医案，先别给答案，等我辨证后再点评。"
+    url: "https://github.com/copilot/spaces/JiaYi-tcm/1"
+    source_name: "TCM.Skill"
+    source_url: "https://github.com/YuanZHAO321/TCM.Skill"
   - name: 方药抽问
     latin: FORMULA QUIZ
+    category: 中医
     level: 进阶
     summary: 围绕性味归经、君臣佐使和加减变化随机抽问。
     sources: "SKILL.md · 中药 · 方剂 · 病证索引 · 安全表"
     prompt: "抽问《金匮》里桂枝汤的加减，答完再对照原文。"
     url: "https://github.com/copilot/spaces/JiaYi-tcm/3"
+    source_name: "TCM.Skill"
+    source_url: "https://github.com/YuanZHAO321/TCM.Skill"
+  - name: 中医临床助手
+    latin: TCM CLINIC
+    category: 中医
+    level: 进阶
+    summary: 四诊摘要到辨证、出方、针灸、调护，按六段式逐步推演。
+    sources: "SKILL.md · 辨证论治 · 方剂 · 中药 · 针灸 · 名医经验"
+    prompt: "我给你一则医案，你按四诊摘要到调护建议的顺序辨证，一次只推进一步。"
+    url: "https://github.com/copilot/spaces/JiaYi-tcm/6"
+    source_name: "tcm-clinical-assistant"
+    source_url: "https://github.com/JiaYi-tcm/tcm-clinical-assistant"
+  - name: 临床医学助手
+    latin: CLINICAL MED
+    category: 现代医学
+    level: 进阶
+    summary: 现代医学临床推理——症状鉴别、检查解读、用药会诊，逐步推进。
+    sources: "SKILL.md · MedQA 中文推理 · 鉴别诊断 · 检查 · 用药"
+    prompt: "我描述一组症状，你按诊断分析模式给我鉴别诊断，一次只推进一步。"
+    url: "https://github.com/copilot/spaces/JiaYi-tcm/7"
+    source_name: "clinical-medical-assistant"
+    source_url: "https://github.com/JiaYi-tcm/clinical-medical-assistant"
+  - name: 医学论文写作
+    latin: PAPER WRITING
+    category: 论文
+    level: 进阶
+    summary: 从选题、检索、统计到写作修回投稿，32 项技能逐步带练。
+    sources: "SKILL.md · 32 项技能 · 模板与脚本"
+    prompt: "我有一份结果表，帮我看看现在最该解决论文里的哪一步，先列材料缺口。"
+    url: "https://github.com/copilot/spaces/JiaYi-tcm/5"
+    source_name: "dyz-med-paper-skills"
+    source_url: "https://github.com/JiaYi-tcm/dyz-med-paper-skills"

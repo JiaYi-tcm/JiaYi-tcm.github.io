@@ -12,7 +12,7 @@
     <p><a href="/tiandi/">返回天地</a></p>
   </div>
 {{- else -}}
-<div class="wrap reader-page">
+<div class="wrap reader-page" id="reader-page">
   <nav class="reader-back" aria-label="返回"><a href="/tiandi/">← 返回天地</a></nav>
 
   <header class="reader-head">
@@ -25,6 +25,10 @@
   </header>
 
   <div class="reader-layout">
+    <nav class="reader-chapters" id="reader-chapters" aria-label="篇章目录">
+      <p class="reader-chapters-title">目录</p>
+    </nav>
+
     <div class="reader-main">
       <div class="reader-toolbar">
         <div class="reader-toolbar-group" aria-label="字号调节">
@@ -33,10 +37,6 @@
         </div>
         <span class="reader-status" id="reader-status">正在载入原文…</span>
       </div>
-
-      <nav class="reader-chapters" id="reader-chapters" aria-label="篇章目录">
-        <p class="reader-chapters-title">目录</p>
-      </nav>
 
       <article class="reader-text" id="reader-text" tabindex="-1" aria-live="polite"></article>
     </div>
@@ -49,17 +49,31 @@
       </header>
 
       <div class="reader-ai-spaces">
-        {{- range $space := $data.spaces }}
-          {{- $url := $space.url | default "" -}}
-          {{- $ready := and $url (not (strings.Contains $url "REPLACE_WITH_NUMBER")) -}}
-          {{- $prompt := printf "我正在读《%s》。%s" $book.title $space.prompt -}}
-          <article class="reader-ai-space">
-            <div class="reader-ai-space-top">
-              <span class="space-level">{{ $space.level }}</span>
-              <span class="space-latin">{{ $space.latin }}</span>
-            </div>
-            <h3>{{ $space.name }}</h3>
-            <p class="reader-ai-prompt">{{ $prompt }}</p>
+        {{- range $cat := $data.spaceCategories }}
+          {{- $catSpaces := where $data.spaces "category" $cat.name -}}
+          {{- if $catSpaces }}
+          <section class="reader-ai-group" aria-labelledby="reader-ai-group-{{ $cat.name }}">
+            <h3 class="reader-ai-group-title" id="reader-ai-group-{{ $cat.name }}">{{ $cat.name }} <span class="space-group-latin">{{ $cat.latin }}</span></h3>
+            {{- range $space := $catSpaces }}
+              {{- $url := $space.url | default "" -}}
+              {{- $ready := and $url (not (strings.Contains $url "REPLACE_WITH_NUMBER")) -}}
+              {{- $prompt := printf "我正在读《%s》。%s" $book.title $space.prompt -}}
+              <article class="reader-ai-space">
+                <div class="reader-ai-space-top">
+                  {{- with $space.level }}<span class="space-level">{{ . }}</span>{{ end }}
+                  <span class="space-latin">{{ $space.latin }}</span>
+                </div>
+                <h4>{{ $space.name }}</h4>
+                <p class="reader-ai-prompt">{{ $prompt }}</p>
+            {{- with $space.source_url }}
+              <a class="space-source" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="查看 Skill 来源 {{ $space.source_name }}">
+                <svg class="skill-source-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+                <span>{{ $space.source_name }}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            {{- end }}
             <div class="reader-ai-actions">
               <button type="button" class="reader-ai-copy" data-prompt="{{ $prompt }}">复制提示词</button>
               {{- if $ready }}
@@ -67,23 +81,15 @@
               {{- else }}
                 <span class="reader-ai-enter reader-ai-enter-pending">Space 待配置</span>
               {{- end }}
-            </div>
-          </article>
+                </div>
+              </article>
+            {{- end }}
+          </section>
+          {{- end }}
         {{- end }}
       </div>
 
       <p class="reader-ai-note">练习需 GitHub 账号并开通 Copilot（Free 即可），额度计入访客自己的账号。AI 输出仅供参考，不构成诊疗建议。</p>
-
-      {{- $source := site.Params.tiandi.skillSource -}}
-      {{- with $source.url }}
-        <a class="skill-source" href="{{ . }}" target="_blank" rel="noopener noreferrer" aria-label="查看 Skill 来源仓库 {{ $source.name }}">
-          <svg class="skill-source-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
-          </svg>
-          <span class="skill-source-copy">{{ $source.label | default "Skill 来源" }} <span aria-hidden="true">·</span> {{ $source.name }}</span>
-          <span class="skill-source-arrow" aria-hidden="true">↗</span>
-        </a>
-      {{- end }}
     </aside>
   </div>
 
@@ -92,11 +98,22 @@
     <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.zh" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>
     授权；仅供个人学习，不构成诊疗建议。
   </footer>
+
+  <button type="button" class="reader-nav-toggle" data-nav-toggle aria-pressed="false" aria-label="展开或收起目录">
+    <span class="reader-nav-icon" aria-hidden="true">☰</span>
+    <span class="reader-nav-label" data-nav-label>目录</span>
+  </button>
+
+  <button type="button" class="reader-zen-btn" data-zen-toggle aria-pressed="false" aria-label="切换纯净模式">
+    <span class="reader-zen-icon" aria-hidden="true">◎</span>
+    <span class="reader-zen-label">纯净</span>
+  </button>
 </div>
 
+<script type="text/plain" id="reader-raw">{{ readFile (printf "static/tiandi/books/%s.txt" $book.slug) }}</script>
 <script>
 (function () {
-  var path = {{ printf "%q" (printf "/tiandi/books/%s.txt" $book.slug) }};
+  var raw = document.getElementById('reader-raw').textContent;
   var textEl = document.getElementById('reader-text');
   var navEl = document.getElementById('reader-chapters');
   var statusEl = document.getElementById('reader-status');
@@ -200,6 +217,44 @@
   });
   textEl.style.setProperty('--reader-size', size.toFixed(2) + 'rem');
 
+  var pageEl = document.getElementById('reader-page');
+  var zenBtn = document.querySelector('[data-zen-toggle]');
+  var zenLabel = zenBtn ? zenBtn.querySelector('.reader-zen-label') : null;
+
+  var suppressUntil = 0;
+
+  function setZen(on) {
+    pageEl.classList.toggle('is-zen', on);
+    if (zenBtn) zenBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (zenLabel) zenLabel.textContent = on ? '退出' : '纯净';
+    suppressUntil = Date.now() + 500;
+    updateProgress();
+  }
+
+  if (zenBtn) {
+    zenBtn.addEventListener('click', function () {
+      setZen(!pageEl.classList.contains('is-zen'));
+    });
+  }
+
+  var navBtn = document.querySelector('[data-nav-toggle]');
+  var navLabel = navBtn ? navBtn.querySelector('[data-nav-label]') : null;
+
+  function setNav(hidden) {
+    pageEl.classList.toggle('nav-hidden', hidden);
+    if (navBtn) navBtn.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+    if (navLabel) navLabel.textContent = hidden ? '展开目录' : '目录';
+    suppressUntil = Date.now() + 500;
+  }
+
+  if (navBtn) {
+    navBtn.addEventListener('click', function () {
+      var hidden = pageEl.classList.contains('nav-hidden');
+      if (hidden && pageEl.classList.contains('is-zen')) setZen(false);
+      setNav(!hidden);
+    });
+  }
+
   Array.prototype.forEach.call(document.querySelectorAll('[data-prompt]'), function (button) {
     button.addEventListener('click', function () {
       copyText(button.getAttribute('data-prompt'));
@@ -209,18 +264,23 @@
     });
   });
 
-  window.addEventListener('scroll', updateProgress, { passive: true });
+  var lastY = window.scrollY;
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    var now = Date.now();
+    if (now >= suppressUntil && !pageEl.classList.contains('is-zen')) {
+      if (!pageEl.classList.contains('nav-hidden') && y > lastY + 8 && y > 220) setNav(true);
+    }
+    lastY = y;
+    updateProgress();
+  }, { passive: true });
 
-  fetch(path)
-    .then(function (response) {
-      if (!response.ok) throw new Error('HTTP ' + response.status);
-      return response.text();
-    })
-    .then(render)
-    .catch(function () {
-      textEl.textContent = '原文加载失败，请检查网络或稍后再试。';
-      statusEl.textContent = '加载失败';
-    });
+  try {
+    render(raw);
+  } catch (e) {
+    textEl.textContent = '原文载入出错，请稍后重试。';
+    statusEl.textContent = '载入出错';
+  }
 })();
 </script>
 {{- end -}}

@@ -1,0 +1,60 @@
+{{ define "main" }}
+{{- $localAppURL := "/tiandi/fd-app/index.html" -}}
+{{- $appURL := "https://family-doctor.letsgo.cc.cd/" -}}
+{{- $sourceURL := "https://github.com/KKfox100/family-doctor-h5" -}}
+{{- $msdURL := "https://www.msdmanuals.cn/professional/" -}}
+<div class="section-hero section-tiandi">
+  <div class="wrap section-hero-inner">
+    <div class="section-hero-copy">
+      <p class="section-kicker">{{ .Params.latin | default "EVIDENCE & CARE" }} <span aria-hidden="true">·</span> {{ .Params.numeral | default "伍 · 壹" }}</p>
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}
+        <p class="lead">{{ . }}</p>
+      {{- end }}
+    </div>
+    <div class="section-watermark" aria-hidden="true">{{ .Params.numeral | default "伍" }}</div>
+  </div>
+</div>
+
+<div class="wrap fd-page">
+  <nav class="reader-back" aria-label="返回"><a href="/tiandi/">← 返回天地</a></nav>
+
+  <div class="fd-layout">
+    <section class="fd-embed-col" aria-labelledby="fd-app-title">
+      <header class="tiandi-panel-head">
+        <div>
+          <p class="tiandi-kicker">OPEN TOOL <span aria-hidden="true">·</span> 循证参考</p>
+          <h2 id="fd-app-title">家庭医生助手</h2>
+        </div>
+        <p class="tiandi-panel-intro">内容由 <a class="fd-source-link" href="{{ $sourceURL }}" target="_blank" rel="noopener noreferrer" aria-label="查看原项目 KKfox100/family-doctor-h5"><svg class="fd-source-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="fd-source-name">“家庭医生助手”</span></a> 提供，本站不改写其结论。</p>
+      </header>
+
+      <div class="fd-frame-wrap">
+        <iframe class="fd-frame" src="{{ $localAppURL }}" title="家庭医生助手（本地静态应用）" loading="eager" allow="fullscreen"></iframe>
+      </div>
+
+      <div class="fd-frame-actions">
+        <a class="fd-open-btn" href="{{ $appURL }}" target="_blank" rel="noopener noreferrer">全屏打开原站 <span aria-hidden="true">↗</span></a>
+        <p>应用内容仅供健康科普参考，不构成诊疗建议；紧急情况请拨打 120。页面样式依赖外部 CDN，若显示异常请用上方按钮打开原站。</p>
+      </div>
+    </section>
+
+    <aside class="fd-side-col" aria-label="外部参考与本站立场">
+      <article class="fd-link-card">
+        <p class="tiandi-kicker">EXTERNAL REFERENCE <span aria-hidden="true">·</span> 外链</p>
+        <h2>默沙东诊疗手册</h2>
+        <p>国际临床参考资料，专业人士版原文由默沙东维护。本站把它放在旁边，供平等对照，不替代原文与医嘱。</p>
+        <a class="fd-link-btn" href="{{ $msdURL }}" target="_blank" rel="noopener noreferrer">前往官方手册 <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <article class="fd-stance-card">
+        <p class="tiandi-kicker">OUR STANCE <span aria-hidden="true">·</span> 立场</p>
+        <h2>本站医学立场</h2>
+        <p class="fd-stance-text">本站立足中国医学主体立场，不支持science垄断科学立场，但我们愿意持开放态度，平等对待现代医学，并为推动中国医学自身的循证持续努力</p>
+        <a class="fd-stance-more" href="/stance/">阅读立场全文 <span aria-hidden="true">→</span></a>
+      </article>
+    </aside>
+  </div>
+</div>
+
+{{ end }}
