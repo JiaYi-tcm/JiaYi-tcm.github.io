@@ -1784,13 +1784,15 @@ a.page-link:hover {
   padding-block: clamp(1.6rem, 4vw, 2.7rem) 0;
 }
 
-/* 本页目录脱离正文流，作为独立浮层固定在正文右侧留白中。 */
+/* 本页目录脱离正文流，作为独立浮层固定在正文右侧留白中。
+   宽度由 8.5rem 向右展开一半到 12.75rem：左缘不动（距正文 1rem），右缘外推 4.25rem；
+   max() 保证在 1200px 附近不越出视口。 */
 .article-toc {
   position: fixed;
   top: 50%;
-  right: calc((100vw - 70rem) / 2 + 1.5rem);
+  right: max(0.5rem, calc((100vw - 70rem) / 2 - 2.75rem));
   z-index: 20;
-  width: 8.5rem;
+  width: 12.75rem;
   max-height: min(70vh, 34rem);
   transform: translateY(-50%);
   padding: 0.85rem 0.9rem;
