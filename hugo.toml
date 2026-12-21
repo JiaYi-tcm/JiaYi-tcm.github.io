@@ -13,16 +13,16 @@ locale = 'zh-cn'
 hasCJKLanguage = true
 enableRobotsTXT = true
 
-# 构建产物输出到 docs/，在 GitHub Pages 中选择 main 分支 /docs 目录即可发布。
+# 本地构建输出到 docs/；CI 用 --destination ./public 覆盖后上传 Pages artifact。
 publishDir = 'docs'
 
 [params]
-  tagline = '中医文化笔记'
+  tagline = '理法方药笔记'
   latin = 'JIAYI · TRADITIONAL CHINESE MEDICINE'
-  description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。我们在这里读经典、识本草、谈四时，把中医的智慧放回一粥一饭的日常。'
+  description = '甲乙之名，取自天干之首：甲为阳木，乙为阴木。从理、法、方、药四门入手，读经典、辨病机、识方药，把中医的辨证思路一步步理清楚。'
   dateFormat = '2006 年 1 月 2 日'
   author = '甲乙'
-  mainSections = ['yili', 'bencao', 'yangsheng']
+  mainSections = ['li', 'fa', 'fang', 'yao']
   github = 'https://github.com/JiaYi-tcm/JiaYi-tcm.github.io'
 
 # 可选：Giscus 评论（基于 GitHub Discussions）。启用步骤见 README「可选：Giscus 评论」。
@@ -42,24 +42,30 @@ publishDir = 'docs'
   lang = 'zh-CN'
   loading = 'lazy'
 
-# 首页「三册入门」栏目卡片。顺序即展示顺序。
+# 首页「理法方药」栏目卡片。顺序即展示顺序，slug 必须与语雀目录名一致。
 [[params.columns]]
-  slug = 'yili'
+  slug = 'li'
   numeral = '壹'
-  latin = 'THEORY'
-  name = '医理'
+  latin = 'PRINCIPLES'
+  name = '理'
 
 [[params.columns]]
-  slug = 'bencao'
+  slug = 'fa'
   numeral = '贰'
-  latin = 'MATERIA MEDICA'
-  name = '本草'
+  latin = 'METHODS'
+  name = '法'
 
 [[params.columns]]
-  slug = 'yangsheng'
+  slug = 'fang'
   numeral = '叁'
-  latin = 'LIVING WITH SEASONS'
-  name = '养生'
+  latin = 'FORMULAS'
+  name = '方'
+
+[[params.columns]]
+  slug = 'yao'
+  numeral = '肆'
+  latin = 'MATERIA MEDICA'
+  name = '药'
 
 [pagination]
   pagerSize = 6
@@ -71,24 +77,29 @@ publishDir = 'docs'
   weight = 10
 
 [[menus.main]]
-  name = '医理'
-  pageRef = '/yili'
+  name = '理'
+  pageRef = '/li'
   weight = 20
 
 [[menus.main]]
-  name = '本草'
-  pageRef = '/bencao'
+  name = '法'
+  pageRef = '/fa'
   weight = 30
 
 [[menus.main]]
-  name = '养生'
-  pageRef = '/yangsheng'
+  name = '方'
+  pageRef = '/fang'
   weight = 40
+
+[[menus.main]]
+  name = '药'
+  pageRef = '/yao'
+  weight = 50
 
 [[menus.main]]
   name = '关于'
   pageRef = '/about'
-  weight = 50
+  weight = 60
 
 [markup]
   [markup.goldmark.renderer]

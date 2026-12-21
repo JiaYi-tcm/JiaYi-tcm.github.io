@@ -19,7 +19,7 @@
       {{ .Content }}
     </div>
     <aside class="about-aside" aria-label="栏目速览">
-      <p class="aside-title">三册入门</p>
+      <p class="aside-title">理法方药</p>
       <nav class="aside-nav" aria-label="栏目链接">
         {{- range $item := site.Params.columns }}
           {{- with site.GetPage (printf "/%s" $item.slug) }}
@@ -32,7 +32,7 @@
       </nav>
       <div class="aside-card">
         <p class="aside-card-title">一句话</p>
-        <p>读经典，识本草，养身心。<br>慢一点，也是一条路。</p>
+        <p>读经典，明理法，识方药。<br>慢一点，也是一条路。</p>
       </div>
     </aside>
   </div>

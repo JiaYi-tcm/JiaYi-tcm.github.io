@@ -666,7 +666,7 @@ img {
   line-height: 1.7;
 }
 
-/* ---------- 首页 · 三册入门 ---------- */
+/* ---------- 首页 · 理法方药四栏目 ---------- */
 
 .columns-section {
   padding-block: clamp(2.8rem, 5vw, 4rem) clamp(3.6rem, 7vw, 6rem);
@@ -702,23 +702,28 @@ img {
 
 .column-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(0.95rem, 2vw, 1.45rem);
 }
 
-.column-yili {
+.column-li {
   --card-accent: #963b2b;
   --card-tint: #f5e4d8;
 }
 
-.column-bencao {
+.column-fa {
   --card-accent: #2f6b55;
   --card-tint: #e0eee6;
 }
 
-.column-yangsheng {
+.column-fang {
   --card-accent: #85622c;
   --card-tint: #f3e9d2;
+}
+
+.column-yao {
+  --card-accent: #3b5f7e;
+  --card-tint: #e0eaf3;
 }
 
 .column-card {
@@ -2475,19 +2480,24 @@ a.page-link:hover {
 /* ---------- 深色模式下各栏目的点缀色 ---------- */
 
 @media (prefers-color-scheme: dark) {
-  .column-yili {
+  .column-li {
     --card-accent: #e59a80;
     --card-tint: #33241e;
   }
 
-  .column-bencao {
+  .column-fa {
     --card-accent: #82c3a9;
     --card-tint: #193128;
   }
 
-  .column-yangsheng {
+  .column-fang {
     --card-accent: #dbb57a;
     --card-tint: #312b1d;
+  }
+
+  .column-yao {
+    --card-accent: #92b9d8;
+    --card-tint: #1c2b38;
   }
 
   .hero::before {
@@ -2508,6 +2518,10 @@ a.page-link:hover {
 /* ---------- 响应式 ---------- */
 
 @media (max-width: 900px) {
+  .column-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .hero-grid {
     grid-template-columns: 1fr;
     gap: clamp(2.6rem, 6vw, 3.6rem);

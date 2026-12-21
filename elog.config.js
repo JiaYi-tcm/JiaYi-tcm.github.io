@@ -1,4 +1,4 @@
-// Elog 配置：语雀（账号密码模式） → Hugo content/ 三册目录
+// Elog 配置：语雀（账号密码模式） → Hugo content/ 理法方药四目录
 // 文档：https://www.yuque.com/1874w/elog-docs/fe8ywmt999gon12w
 // 线上凭据由 GitHub Actions Secrets 注入，本地调试用 .elog.env（已加入 .gitignore）。
 
@@ -17,7 +17,7 @@ module.exports = {
     platform: 'local',
     local: {
       // 配合 catalog: true，语雀知识库的目录名会直接成为 content/ 下的目录名。
-      // 因此语雀目录必须叫 yili / bencao / yangsheng，与 hugo.toml 的 mainSections 一致。
+      // 因此语雀目录必须叫 li / fa / fang / yao（理法方药），与 hugo.toml 的 mainSections 一致。
       outputDir: './content',
       // 用语雀文档「自定义路径」作文件名，保证英文 URL；每篇文档都要设置该路径。
       filename: 'urlname',

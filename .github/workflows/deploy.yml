@@ -44,6 +44,9 @@ jobs:
       - name: Install Elog CLI
         run: npm ci
 
+      # 语雀知识库的目录名直接成为 content/ 下的 section（当前 li / fa / fang / yao，理法方药）。
+      # 由 elog.config.js 的 catalog: true 决定，本文件不硬编码目录；
+      # 下面的 git add -A content static 会自动收录同步产生的新目录。
       - name: Sync from Yuque
         if: github.event_name != 'push'
         env:

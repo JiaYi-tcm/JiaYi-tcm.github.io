@@ -7,10 +7,10 @@ media:
   output: /images
 
 content:
-  - name: yili
-    label: 医理
+  - name: li
+    label: 理
     type: collection
-    path: content/yili
+    path: content/li
     format: yaml-frontmatter
     filename: '{primary}.md'
     exclude: [_index.md]
@@ -29,10 +29,10 @@ content:
         options:
           preserve: [hugo-shortcodes]
 
-  - name: bencao
-    label: 本草
+  - name: fa
+    label: 法
     type: collection
-    path: content/bencao
+    path: content/fa
     format: yaml-frontmatter
     filename: '{primary}.md'
     exclude: [_index.md]
@@ -51,10 +51,32 @@ content:
         options:
           preserve: [hugo-shortcodes]
 
-  - name: yangsheng
-    label: 养生
+  - name: fang
+    label: 方
     type: collection
-    path: content/yangsheng
+    path: content/fang
+    format: yaml-frontmatter
+    filename: '{primary}.md'
+    exclude: [_index.md]
+    view:
+      fields: [title, date, tags]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: 标题, type: string, required: true }
+      - { name: date, label: 日期, type: date }
+      - { name: draft, label: 草稿, type: boolean, default: false }
+      - { name: description, label: 摘要, type: text }
+      - { name: tags, label: 标签, type: string, list: true }
+      - name: body
+        label: 正文
+        type: rich-text
+        options:
+          preserve: [hugo-shortcodes]
+
+  - name: yao
+    label: 药
+    type: collection
+    path: content/yao
     format: yaml-frontmatter
     filename: '{primary}.md'
     exclude: [_index.md]
@@ -88,10 +110,10 @@ content:
     label: 栏目说明
     type: group
     items:
-      - name: yili-index
-        label: 医理 · 栏目说明
+      - name: li-index
+        label: 理 · 栏目说明
         type: file
-        path: content/yili/_index.md
+        path: content/li/_index.md
         format: yaml-frontmatter
         fields:
           - { name: title, label: 标题, type: string }
@@ -99,10 +121,10 @@ content:
           - { name: latin, label: 英文眉题, type: string }
           - { name: numeral, label: 序号, type: string }
           - { name: body, label: 正文, type: rich-text }
-      - name: bencao-index
-        label: 本草 · 栏目说明
+      - name: fa-index
+        label: 法 · 栏目说明
         type: file
-        path: content/bencao/_index.md
+        path: content/fa/_index.md
         format: yaml-frontmatter
         fields:
           - { name: title, label: 标题, type: string }
@@ -110,10 +132,21 @@ content:
           - { name: latin, label: 英文眉题, type: string }
           - { name: numeral, label: 序号, type: string }
           - { name: body, label: 正文, type: rich-text }
-      - name: yangsheng-index
-        label: 养生 · 栏目说明
+      - name: fang-index
+        label: 方 · 栏目说明
         type: file
-        path: content/yangsheng/_index.md
+        path: content/fang/_index.md
+        format: yaml-frontmatter
+        fields:
+          - { name: title, label: 标题, type: string }
+          - { name: description, label: 摘要, type: text }
+          - { name: latin, label: 英文眉题, type: string }
+          - { name: numeral, label: 序号, type: string }
+          - { name: body, label: 正文, type: rich-text }
+      - name: yao-index
+        label: 药 · 栏目说明
+        type: file
+        path: content/yao/_index.md
         format: yaml-frontmatter
         fields:
           - { name: title, label: 标题, type: string }
