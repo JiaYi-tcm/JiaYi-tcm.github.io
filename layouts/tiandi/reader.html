@@ -57,7 +57,10 @@
             {{- range $space := $catSpaces }}
               {{- $url := $space.url | default "" -}}
               {{- $ready := and $url (not (strings.Contains $url "REPLACE_WITH_NUMBER")) -}}
-              {{- $prompt := printf "我正在读《%s》。%s" $book.title $space.prompt -}}
+              {{- $prompt := $space.prompt -}}
+              {{- if $space.book_bound -}}
+                {{- $prompt = printf "我正在读《%s》。%s" $book.title $space.prompt -}}
+              {{- end -}}
               <article class="reader-ai-space">
                 <div class="reader-ai-space-top">
                   {{- with $space.level }}<span class="space-level">{{ . }}</span>{{ end }}

@@ -20,6 +20,7 @@
 
   <div class="tiandi-layout">
     <section class="tiandi-book-col" aria-labelledby="tiandi-books-title">
+      <div class="tiandi-book-panel">
       <header class="tiandi-panel-head">
         <div>
           <p class="tiandi-kicker">THE SHELF <span aria-hidden="true">·</span> 藏书</p>
@@ -61,6 +62,7 @@
         {{- end }}
       </div>
       <p class="book-empty" id="book-empty" hidden>没有匹配的书籍，换个关键词或类别试试。</p>
+      </div>
     </section>
 
     <aside class="tiandi-ai-col" aria-labelledby="tiandi-ai-title">
@@ -144,18 +146,34 @@
       <p class="tiandi-panel-intro">现代医学资料以外部原文为准；本站立场详见侧栏与<a href="/about/">关于页</a>。我们尊重循证医学的成果，也坚持中国医学的主体立场。</p>
     </header>
     <div class="tiandi-entry-grid">
-      <a class="tiandi-entry-card" href="/tiandi/family-doctor/" title="循证科普 · 症状分诊 · 急救用药">
-        <span class="entry-card-kicker">站内入口</span>
-        <strong>家庭医生助手</strong>
-        <span>循证科普 · 症状分诊 · 急救用药</span>
-        <span class="entry-card-arrow" aria-hidden="true">→</span>
-      </a>
+      <article class="tiandi-entry-card tiandi-entry-card--tool" title="循证科普 · 症状分诊 · 急救用药">
+        <div class="entry-card-body">
+          <span class="entry-card-kicker">站内入口</span>
+          <strong>家庭医生助手</strong>
+          <span>循证科普 · 症状分诊 · 急救用药</span>
+        </div>
+        <div class="entry-card-actions">
+          <a class="entry-card-btn" href="https://family-doctor.letsgo.cc.cd/" target="_blank" rel="noopener noreferrer">原站打开 <span aria-hidden="true">↗</span></a>
+          <a class="entry-card-btn entry-card-btn--primary" href="/tiandi/family-doctor/">内嵌打开 <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
       <a class="tiandi-entry-card" href="https://www.msdmanuals.cn/professional/" target="_blank" rel="noopener noreferrer" title="专业人士版 · 国际临床参考">
         <span class="entry-card-kicker">外链</span>
         <strong>默沙东诊疗手册</strong>
         <span>专业人士版 · 国际临床参考</span>
         <span class="entry-card-arrow" aria-hidden="true">↗</span>
       </a>
+      <article class="tiandi-entry-card tiandi-entry-card--tool" title="国际临床指南与医学资源导航">
+        <div class="entry-card-body">
+          <span class="entry-card-kicker">外链</span>
+          <strong>国际医学指南导航</strong>
+          <span>26 类临床指南 · 10 类医学资源</span>
+        </div>
+        <div class="entry-card-actions">
+          <a class="entry-card-btn" href="https://bbylw.github.io/MGD/" target="_blank" rel="noopener noreferrer">原站打开 <span aria-hidden="true">↗</span></a>
+          <a class="entry-card-btn entry-card-btn--primary" href="/tiandi/mgd/">内嵌打开 <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
     </div>
   </section>
 </div>

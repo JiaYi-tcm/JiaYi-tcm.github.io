@@ -3199,16 +3199,26 @@ a.page-link:hover {
   max-width: 44rem;
 }
 
-/* 天地：左书右 AI 悬浮 */
+/* 天地：左书右 AI，两栏整体等高 */
 .tiandi-layout {
   display: grid;
   grid-template-columns: minmax(0, 2.5fr) minmax(0, 1fr);
   gap: clamp(1.2rem, 2.5vw, 2rem);
-  align-items: start;
+  align-items: stretch;
 }
 
 .tiandi-book-col {
   min-width: 0;
+}
+
+.tiandi-book-panel {
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(1rem, 2vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .tiandi-book-col .tiandi-panel-head {
@@ -3224,8 +3234,8 @@ a.page-link:hover {
 }
 
 .tiandi-ai-sticky {
-  position: sticky;
-  top: 1rem;
+  height: 100%;
+  box-sizing: border-box;
   padding: clamp(1rem, 2vw, 1.4rem);
   border: 1px solid var(--line);
   border-radius: 0.8rem;
@@ -3287,18 +3297,45 @@ a.page-link:hover {
   padding-bottom: clamp(2.5rem, 6vw, 4.5rem);
 }
 
+/* 内嵌工具页：紧凑头部，放大内嵌区 */
+.section-hero--tool .section-hero-inner {
+  padding-block: clamp(1.6rem, 3vw, 2.4rem) clamp(1.4rem, 2.5vw, 2rem);
+}
+
+.section-hero--tool h1 {
+  margin: 0.1rem 0 0.6rem;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+}
+
+.section-hero--tool .section-watermark {
+  font-size: clamp(5rem, 10vw, 8rem);
+}
+
 .fd-layout {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
   gap: clamp(1.2rem, 2.5vw, 2rem);
   align-items: start;
-  padding-top: clamp(1.8rem, 3.5vw, 2.6rem);
+  padding-top: clamp(1.4rem, 2.5vw, 1.8rem);
   border-top: 1px solid var(--line);
 }
 
 .fd-embed-col,
 .fd-side-col {
   min-width: 0;
+}
+
+.fd-embed-col .tiandi-panel-head {
+  margin-bottom: 1rem;
+}
+
+.fd-embed-col .tiandi-panel-head h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+}
+
+.fd-embed-col .tiandi-panel-intro {
+  font-size: 0.8rem;
+  line-height: 1.6;
 }
 
 .fd-frame-wrap {
@@ -3313,7 +3350,7 @@ a.page-link:hover {
 .fd-frame {
   display: block;
   width: 100%;
-  height: clamp(34rem, 76vh, 56rem);
+  height: clamp(40rem, 88vh, 72rem);
   border: 0;
   background: var(--surface-strong);
 }
@@ -3438,7 +3475,7 @@ a.page-link:hover {
 
 .tiandi-entry-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(0.9rem, 2vw, 1.3rem);
 }
 
@@ -3489,6 +3526,70 @@ a.page-link:hover {
   font-size: 1.2rem;
 }
 
+/* 开放工具卡片：左内容 + 右按钮区 */
+.tiandi-entry-card--tool {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+  padding-right: 1.2rem;
+}
+
+.entry-card-body {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.entry-card-body strong {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+}
+
+.entry-card-body > span:not(.entry-card-kicker) {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.entry-card-actions {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: stretch;
+}
+
+.entry-card-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface-strong);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.entry-card-btn:hover {
+  border-color: var(--jade);
+  color: var(--jade);
+}
+
+.entry-card-btn--primary {
+  border-color: var(--jade);
+  background: var(--jade);
+  color: #fff;
+}
+
+.entry-card-btn--primary:hover {
+  background: var(--jade-strong, var(--jade));
+  color: #fff;
+}
+
 @media (max-width: 1080px) {
   .fd-layout {
     grid-template-columns: 1fr;
@@ -3504,6 +3605,11 @@ a.page-link:hover {
   .fd-side-col,
   .tiandi-entry-grid {
     grid-template-columns: 1fr;
+  }
+
+  .tiandi-entry-card--tool {
+    grid-template-columns: 1fr;
+    align-items: start;
   }
 
   .fd-frame {
@@ -4130,8 +4236,9 @@ a.page-link:hover {
     grid-template-columns: 1fr;
   }
 
+  .tiandi-book-panel,
   .tiandi-ai-sticky {
-    position: static;
+    height: auto;
   }
 
   .tiandi-ai-sticky .space-grid {
@@ -4154,6 +4261,10 @@ a.page-link:hover {
 
   .tiandi-ai-sticky .space-grid {
     grid-template-columns: 1fr;
+  }
+
+  .tiandi-entry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
